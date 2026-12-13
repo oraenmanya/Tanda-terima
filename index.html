@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard &amp; Riwayat Tanda Terima — Arsip Hijau</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = { darkMode: "class", theme: { extend: {
+      colors: {
+        accent: "#C2410C", "on-accent": "#FFFFFF", success: "#166534", "on-success": "#FFFFFF",
+        "light-primary": "#14422D", "light-on-primary": "#FFFFFF", "light-primary-container": "#2D5A43", "light-on-primary-container": "#9FCFB2",
+        "light-secondary": "#516357", "light-on-secondary": "#FFFFFF", "light-secondary-container": "#D1E5D6", "light-on-secondary-container": "#23342A",
+        "light-tertiary": "#6E1E00", "light-on-tertiary": "#FFFFFF", "light-tertiary-container": "#FFDBD0", "light-on-tertiary-container": "#5D1800",
+        "light-error": "#BA1A1A", "light-on-error": "#FFFFFF", "light-error-container": "#FFDAD6", "light-on-error-container": "#93000A",
+        "light-background": "#F7FAF8", "light-on-background": "#181C1B", "light-surface": "#F7FAF8", "light-surface-dim": "#D7DBD9",
+        "light-surface-bright": "#FFFFFF", "light-surface-container-lowest": "#FFFFFF", "light-surface-container-low": "#F1F4F2",
+        "light-surface-container": "#EBEFED", "light-surface-container-high": "#E6E9E7", "light-surface-container-highest": "#E0E3E1",
+        "light-on-surface": "#181C1B", "light-surface-variant": "#DDE5DD", "light-on-surface-variant": "#414943",
+        "light-outline": "#717973", "light-outline-variant": "#C0C9C1"
+      },
+      borderRadius: { sm: "4px", DEFAULT: "6px", md: "10px", lg: "14px", xl: "20px", full: "9999px" },
+      spacing: { "gutter-xs": "4px", "gutter-sm": "8px", "gutter-md": "16px", "gutter-lg": "24px", "gutter-xl": "32px", "page-margin": "24px" },
+      fontFamily: { headline: ["Plus Jakarta Sans", "sans-serif"], title: ["Plus Jakarta Sans", "sans-serif"], body: ["Lato", "sans-serif"], mono: ["Red Hat Mono", "monospace"] }
+    } } };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Lato:wght@400;700&family=Red+Hat+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1!important; box-sizing:content-box; overflow:hidden; white-space:nowrap; vertical-align:middle }
+    [hidden] { display:none!important }
+    html { scroll-behavior:smooth }
+    @media print {
+      @page { margin: 12mm }
+      body * { visibility: hidden !important }
+      #slip-table, #slip-table * { visibility: visible !important }
+      #slip-table {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border: 0;
+        overflow: visible;
+      }
+      #slip-preview-table { display: none !important }
+      #slip-print-content { display: block !important }
+      #slip-print-content table { width: 100%; border-collapse: collapse; margin-bottom: 16px }
+      #slip-print-content th, #slip-print-content td { border: 1px solid #9ca3af; padding: 8px; color: #111827 }
+      #slip-print-content section + section { break-before: page; page-break-before: always }
+      #slip-print-content > header {
+        position: relative;
+        padding: 18px 0;
+        text-align: center;
+        color: #4b5563;
+      }
+      #slip-print-content > header h3 { margin: 0; font-size: 14px; font-weight: 700 }
+      #slip-print-content > header p { margin: 4px 0 0; font-size: 11px }
+      #slip-print-date {
+        position: absolute;
+        top: 0;
+        right: 0;
+        font-size: 10px;
+        font-weight: 400;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+  <header class="bg-white border-b border-light-outline-variant sticky top-0 z-20">
+    <div class="max-w-[1440px] mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[22px]">receipt_long</span></div>
+        <div><h1 class="font-headline text-[16px] font-bold leading-tight">Arsip Hijau</h1><p class="text-[12px] text-light-on-surface-variant">Tanda Terima Dokumen &amp; Lookup Kode Excel</p></div>
+      </div>
+      <nav class="hidden lg:flex items-center gap-gutter-sm" aria-label="Navigasi utama">
+        <a href="#riwayat" class="px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container text-[14px] font-semibold">Riwayat Tanda Terima</a>
+        <button id="btn-open-master" type="button" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-[14px] font-semibold">Master Kode Excel</button>
+      </nav>
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-import-excel" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-white border border-light-outline-variant text-[14px] font-semibold hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px] text-light-primary">upload_file</span><span class="hidden sm:inline">Import Excel</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-page-margin py-gutter-lg">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md mb-gutter-lg">
+      <div class="bg-white border border-light-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md"><div class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined">description</span></div><div><p class="text-[12px] text-light-on-surface-variant">Dokumen Tersimpan</p><p id="metric-count" class="font-headline text-[18px] font-bold">6 Dokumen</p></div></div>
+      <div class="bg-white border border-light-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md"><div class="w-10 h-10 rounded bg-light-surface-container-high text-light-primary flex items-center justify-center"><span class="material-symbols-outlined">database</span></div><div><p class="text-[12px] text-light-on-surface-variant">Data Excel</p><p id="metric-master" class="font-headline text-[18px] font-bold">8 Rincian</p></div></div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <section id="riwayat" class="lg:col-span-7 bg-white border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div><h2 class="font-headline text-[20px] font-semibold">Riwayat Tanda Terima</h2><p class="text-[12px] text-light-on-surface-variant">Klik baris dokumen untuk melihat atau mencetak lembar tanda terima.</p><p id="database-status" class="text-[12px] text-light-on-surface-variant" role="status">Menghubungkan ke SQLite...</p></div>
+          <div class="flex items-center gap-gutter-sm"><span role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-semibold text-[12px]"><span id="table-count-badge">0</span></span><span id="selected-count" class="text-[12px] text-light-on-surface-variant">0 dipilih</span><button id="btn-print-selected" type="button" disabled class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[12px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><span class="material-symbols-outlined text-[18px]">print</span>Cetak pilihan</button></div>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <label class="relative flex-1"><span class="sr-only">Cari FP, jenis barang/jasa, atau supplier</span><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-light-on-surface-variant">search</span><input id="search-riwayat" type="search" placeholder="Cari FP, jenis barang/jasa, atau supplier..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        </div>
+        <div class="w-full overflow-x-auto border border-light-outline-variant rounded-md">
+          <table class="w-full text-left border-collapse min-w-[1260px]"><thead class="bg-light-surface-container-low border-b border-light-outline-variant"><tr><th class="px-gutter-sm py-gutter-sm text-[12px]"><span class="sr-only">Pilih</span></th><th class="px-gutter-sm py-gutter-sm text-[12px]">Tanggal</th><th class="px-gutter-sm py-gutter-sm text-[12px]">FP</th><th class="px-gutter-sm py-gutter-sm text-[12px]">Jenis Barang/Jasa</th><th class="px-gutter-sm py-gutter-sm text-[12px]">Company</th><th class="px-gutter-sm py-gutter-sm text-[12px]">Supplier</th><th class="px-gutter-sm py-gutter-sm text-[12px]">No. Invoice</th><th class="px-gutter-sm py-gutter-sm text-[12px]">No. Faktur Pajak</th><th class="px-gutter-sm py-gutter-sm text-[12px]">Keterangan</th><th class="px-gutter-sm py-gutter-sm text-right text-[12px]">Subtotal</th><th class="px-gutter-sm py-gutter-sm text-center text-[12px]">Aksi</th></tr></thead><tbody id="riwayat-tbody" class="divide-y divide-light-outline-variant"></tbody></table>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <article class="bg-white border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm"><div><h2 class="font-headline text-[16px] font-semibold">Input Kode Dokumen (Excel)</h2><p class="text-[12px] text-light-on-surface-variant">Ketik kode dari Excel, data dokumen akan muncul otomatis.</p></div><span class="material-symbols-outlined text-[20px] text-light-primary">qr_code_scanner</span></header>
+          <form id="form-lookup" class="flex flex-col gap-gutter-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">FP</span><input id="input-kode" type="text" autocomplete="off" placeholder="Masukkan kode FP" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Tanggal Terima</span><input id="input-tanggal" type="date" value="2026-12-11" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Nomor Invoice</span><input id="input-invoice" type="text" autocomplete="off" placeholder="Masukkan nomor invoice" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Nomor Faktur Pajak</span><input id="input-faktur" type="text" autocomplete="off" placeholder="Masukkan nomor faktur pajak" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Company</span><input id="input-company" type="text" autocomplete="organization" placeholder="Terisi otomatis dari FP" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Keterangan (opsional)</span><input id="input-keterangan" type="text" placeholder="Tambahkan keterangan" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+            </div>
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between"><span class="text-[12px] font-semibold text-light-on-surface-variant">Rincian dari Excel</span><span id="lookup-status" class="text-[12px] font-semibold text-light-on-surface-variant">Menunggu FP...</span></div>
+              <div class="max-h-48 overflow-auto border border-light-outline-variant rounded"><table class="w-full text-left border-collapse"><thead class="sticky top-0 bg-light-surface-container-low"><tr><th class="px-gutter-sm py-gutter-xs text-[11px]">Jenis Barang/Jasa</th><th class="px-gutter-sm py-gutter-xs text-[11px]">Company</th><th class="px-gutter-sm py-gutter-xs text-[11px]">Supplier</th><th class="px-gutter-sm py-gutter-xs text-right text-[11px]">Subtotal</th></tr></thead><tbody id="lookup-results" class="divide-y divide-light-outline-variant"><tr><td colspan="4" class="px-gutter-sm py-gutter-sm text-[12px] text-light-on-surface-variant">Masukkan kode FP untuk melihat rincian.</td></tr></tbody></table></div>
+            </div>
+            <footer class="flex items-center justify-between gap-gutter-sm"><span id="form-feedback" class="text-[12px] text-light-primary" role="status"></span><button id="btn-add-receipt" type="submit" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-white text-[14px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"><span class="material-symbols-outlined text-[18px]">playlist_add</span>Tambah ke Tanda Terima</button></footer>
+          </form>
+        </article>
+
+        <article class="bg-white border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm"><div><span class="text-[12px] font-semibold text-light-primary">PRATINJAU TANDA TERIMA</span><h3 id="slip-number" class="text-[16px] font-bold">TTD-2026-025</h3></div><button id="btn-print-slip" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[12px] font-semibold"><span class="material-symbols-outlined text-[18px] text-light-primary">print</span>Cetak</button></header>
+          <div class="flex items-center justify-between gap-gutter-sm text-[12px] text-light-on-surface-variant"><span>Tanggal: <strong id="slip-date" class="text-light-on-surface">11 Des 2026</strong></span><span>Penerima: <strong class="text-light-on-surface">Finance &amp; Pajak</strong></span></div>
+          <div id="slip-table" class="border border-light-outline-variant rounded overflow-hidden"><div id="slip-preview-table"><table class="w-full text-left border-collapse"><thead class="bg-light-surface-container-low border-b border-light-outline-variant"><tr><th class="px-gutter-sm py-gutter-xs text-[12px]">Tanggal</th><th class="px-gutter-sm py-gutter-xs text-[12px]">Nomor</th><th class="px-gutter-sm py-gutter-xs text-[12px]">Jenis Barang/Jasa</th><th class="px-gutter-sm py-gutter-xs text-[12px]">Company</th><th class="px-gutter-sm py-gutter-xs text-[12px]">Supplier</th><th class="px-gutter-sm py-gutter-xs text-right text-[12px]">Subtotal</th></tr></thead><tbody id="slip-tbody" class="divide-y divide-light-outline-variant"></tbody><tfoot class="bg-light-surface-container-low border-t border-light-outline-variant"><tr><td colspan="5" class="px-gutter-sm py-gutter-sm text-[12px] font-bold">Total Subtotal</td><td id="slip-total" class="px-gutter-sm py-gutter-sm font-mono text-[13px] text-light-primary text-right">Rp 0</td></tr></tfoot></table></div><div id="slip-print-content" class="hidden"></div></div>
+          <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm text-center"><div class="border-t border-dashed border-light-outline-variant pt-gutter-sm"><p class="text-[12px] text-light-on-surface-variant">Yang Menyerahkan</p><p class="text-[14px] font-semibold mt-gutter-lg">( Vendor / Kurir )</p></div><div class="border-t border-dashed border-light-outline-variant pt-gutter-sm"><p class="text-[12px] text-light-on-surface-variant">Yang Menerima</p><p class="text-[14px] font-semibold mt-gutter-lg">( Staf Finance )</p></div></div>
+          <p id="print-toast" hidden class="text-[12px] text-light-primary bg-light-secondary-container px-gutter-md py-gutter-sm rounded">Lembar tanda terima siap dicetak atau disimpan sebagai PDF melalui menu browser Anda.</p>
+        </article>
+      </aside>
+    </div>
+  </main>
+
+  <div id="modal-master" hidden class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-master-title">
+    <div class="bg-white border border-light-outline-variant rounded-md max-w-3xl w-full p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+      <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm"><div><h2 id="modal-master-title" class="text-[20px] font-bold">Master Kode Dokumen Excel</h2><p class="text-[12px] text-light-on-surface-variant">Daftar kode yang terbaca saat Anda mengetik di kolom input.</p></div><button id="btn-close-master" type="button" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined">close</span></button></header>
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md"><div><p class="text-[14px] font-semibold">Data Purchasing 2025</p><p class="text-[12px] text-light-on-surface-variant">Mengambil FP, Jenis Barang/Jasa, Company, Supplier, dan Subtotal dari sheet Komputer, Kendaraan, dan Gedung. Data tersimpan di browser setelah impor.</p></div><label class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-white cursor-pointer"><span class="material-symbols-outlined text-[18px]">upload</span><span class="text-[14px] font-semibold">Pilih File Excel</span><input id="input-csv-file" type="file" accept=".xlsx,.xls" class="sr-only"></label><span id="import-feedback" class="w-full text-[12px] text-light-on-surface-variant" role="status"></span></div>
+      <div class="max-h-72 overflow-y-auto border border-light-outline-variant rounded"><table class="w-full text-left border-collapse"><thead class="bg-light-surface-container-low border-b border-light-outline-variant sticky top-0"><tr><th class="px-gutter-md py-gutter-xs text-[12px]">FP</th><th class="px-gutter-md py-gutter-xs text-[12px]">Jenis Barang/Jasa</th><th class="px-gutter-md py-gutter-xs text-[12px]">Company</th><th class="px-gutter-md py-gutter-xs text-[12px]">Supplier</th><th class="px-gutter-md py-gutter-xs text-right text-[12px]">Subtotal</th></tr></thead><tbody id="master-tbody" class="divide-y divide-light-outline-variant"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="modal-edit-riwayat" hidden class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+    <div class="bg-white border border-light-outline-variant rounded-md max-w-xl w-full p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+      <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+        <div><h2 id="modal-edit-title" class="text-[20px] font-bold">Edit Rincian Dokumen</h2><p class="text-[12px] text-light-on-surface-variant">Perubahan akan diterapkan pada riwayat tanda terima.</p></div>
+        <button id="btn-close-edit" type="button" aria-label="Tutup" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <form id="form-edit-riwayat" class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Tanggal</span><input id="edit-tanggal" type="date" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">FP</span><input id="edit-kode" type="text" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        </div>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Jenis Barang/Jasa</span><input id="edit-nama" type="text" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Company</span><input id="edit-company" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Supplier</span><input id="edit-supplier" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Keterangan</span><input id="edit-keterangan" type="text" required placeholder="Tulis keterangan dokumen" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Subtotal (Rp)</span><input id="edit-nominal" type="number" min="0" step="1" required class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Nomor Invoice</span><input id="edit-invoice" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+          <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Nomor Faktur Pajak</span><input id="edit-faktur" type="text" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+        </div>
+        <footer class="flex justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="btn-cancel-edit" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] font-semibold hover:bg-light-surface-container-low">Batal</button>
+          <button type="submit" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-white text-[14px] font-semibold hover:bg-light-primary-container"><span class="material-symbols-outlined text-[18px]">save</span>Simpan Perubahan</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-confirm-delete" hidden class="fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
+    <div class="bg-white border border-light-outline-variant rounded-md max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
+      <header class="flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[22px] text-light-error" aria-hidden="true">warning</span>
+        <div><h2 id="confirm-delete-title" class="text-[18px] font-bold">Konfirmasi</h2><p id="confirm-delete-message" class="mt-gutter-xs text-[14px] text-light-on-surface-variant"></p></div>
+      </header>
+      <footer class="flex justify-end gap-gutter-sm">
+        <button id="btn-cancel-delete" type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] font-semibold hover:bg-light-surface-container-low">Batal</button>
+        <button id="btn-confirm-delete" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-error text-white text-[14px] font-semibold hover:opacity-90"><span class="material-symbols-outlined text-[18px]">delete</span>Hapus</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    (() => {
+      const excelMaster = [
+        {kode:"DOC-104",nama:"Termin II Proyek Gedung Graha — PT Graha Konstruksi",noInvoice:"INV/2026/12/0441",noFaktur:"010.008-26.44102918",keterangan:"Invoice",nominal:48500000},
+        {kode:"FP-2026-084",nama:"Faktur Pajak PPN Masa Nov — CV Mitra Teknik",noInvoice:"INV/2026/11/0892",noFaktur:"010.008-26.44102984",keterangan:"Faktur Pajak",nominal:12350000},
+        {kode:"INV-4412",nama:"Tagihan Jasa Konsultan Struktur — PT Bina Karya",noInvoice:"INV/2026/12/4412",noFaktur:"010.008-26.44103011",keterangan:"Invoice",nominal:36000000},
+        {kode:"SJ-9021",nama:"Surat Jalan Pengiriman Baja WF — PT Baja Nusantara",noInvoice:"INV/2026/12/9021",noFaktur:"",keterangan:"Surat Jalan",nominal:27800000},
+        {kode:"DOC-105",nama:"Pelunasan Material Beton K-350 — PT Semen Jaya",noInvoice:"INV/2026/12/0510",noFaktur:"010.008-26.44103105",keterangan:"Invoice",nominal:54200000},
+        {kode:"FP-2026-091",nama:"Faktur Pajak Masukan Pengadaan Genset — PT Daya Mandiri",noInvoice:"INV/2026/12/0191",noFaktur:"010.008-26.44103191",keterangan:"Faktur Pajak",nominal:17600000},
+        {kode:"INV-4450",nama:"Tagihan Sewa Alat Berat Excavator — CV Karya Alat",noInvoice:"INV/2026/12/4450",noFaktur:"010.008-26.44103250",keterangan:"Invoice",nominal:22400000},
+        {kode:"SJ-9044",nama:"Surat Jalan Pengiriman Kabel Panel — PT Listrik Utama",noInvoice:"",noFaktur:"",keterangan:"Surat Jalan",nominal:14900000}
+      ]
+      const masterStorageKey="arsip-hijau-purchasing-2025-v1";
+      try{
+        const savedMaster=JSON.parse(localStorage.getItem(masterStorageKey)||"null");
+        if(Array.isArray(savedMaster)&&savedMaster.length){
+          const uniqueMaster=[],seenCodes=new Set();
+          savedMaster.forEach(item=>{
+            const code=String(item.kode||"").trim().toUpperCase();
+            if(!code||seenCodes.has(code))return;
+            seenCodes.add(code);
+            item.kode=code;
+            uniqueMaster.push(item);
+          });
+          const codesWithSubtotal=new Set(savedMaster.filter(item=>Number(item.nominal)>0).map(item=>String(item.kode||"").trim().toUpperCase()));
+          uniqueMaster.forEach(item=>{if(Number(item.nominal)===0&&codesWithSubtotal.has(item.kode))item.nominal=null;});
+          excelMaster.splice(0,excelMaster.length,...uniqueMaster);
+          if(uniqueMaster.length!==savedMaster.length)localStorage.setItem(masterStorageKey,JSON.stringify(uniqueMaster));
+        }
+      }catch{}
+      let riwayat=[];
+      const historyStorageKey="arsip-hijau-riwayat-v1";
+      let activeSlipItems=[], currentMatchedDocs=[], editingReceipt=null, pendingDeleteItem=null, selectedHistoryItems=new Set(), historyReady=false;
+      const $ = id => document.getElementById(id);
+        $("btn-print-selected").addEventListener("click",()=>{if(selectedHistoryItems.size)window.print();});
+      async function historyRequest(method,path="/api/history",body){
+        const response=await fetch(path,{method,headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||"Permintaan penyimpanan gagal ("+response.status+").");
+        return result;
+      }
+      function setDatabaseStatus(message,isError=false){
+        const status=$("database-status");
+        status.textContent=message;
+        status.className="text-[12px] "+(isError?"text-light-error":"text-light-on-surface-variant");
+      }
+      async function initializeHistory(){
+        try{
+          let records=await historyRequest("GET");
+          const legacyHistory=JSON.parse(localStorage.getItem(historyStorageKey)||"null");
+          if(!records.length&&Array.isArray(legacyHistory)&&legacyHistory.length){
+            await historyRequest("POST","/api/history",legacyHistory);
+            records=await historyRequest("GET");
+            localStorage.removeItem(historyStorageKey);
+          }
+          riwayat=records;
+          activeSlipItems=riwayat.slice(0,2);
+          historyReady=true;
+          setDatabaseStatus("Riwayat tersimpan di SQLite.");
+        }catch(error){
+          setDatabaseStatus("Database SQLite tidak dapat diakses: "+error.message,true);
+        }
+        metrics();renderRiwayat();renderSlip();updateSelectionControls();updateAdd();
+      }
+      const rupiah = n => "Rp " + Number(n||0).toLocaleString("id-ID");
+      const formatSubtotal = value => value===null||value===undefined||value===""?"—":rupiah(value);
+      const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+      const tanggal = iso => { if(!iso)return"11 Des 2026"; const m=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],p=iso.split("-"); return p[2]+" "+m[+p[1]-1]+" "+p[0]; };
+      function badge(k){ return k==="Faktur Pajak"?"bg-light-tertiary-container text-light-on-tertiary-container":k==="Invoice"?"bg-light-secondary-container text-light-on-secondary-container":"bg-light-surface-container-high text-light-on-surface"; }
+      function metrics(){ $("metric-count").textContent=riwayat.length+" Dokumen"; $("metric-master").textContent=excelMaster.length+" FP Unik"; }
+      function updateSelectionControls(){
+        const count=selectedHistoryItems.size;
+        $("selected-count").textContent=count+" dipilih";
+        $("btn-print-selected").disabled=count===0;
+      }
+      function renderRiwayat(){
+        const q=($("search-riwayat").value||"").trim().toLowerCase();
+        const data=riwayat.filter(i=>!q||i.kode.toLowerCase().includes(q)||i.nama.toLowerCase().includes(q)||(i.company||"").toLowerCase().includes(q)||(i.supplier||"").toLowerCase().includes(q)||(i.noInvoice||"").toLowerCase().includes(q)||(i.noFaktur||"").toLowerCase().includes(q));
+        $("table-count-badge").textContent=data.length;
+        const tb=$("riwayat-tbody");tb.innerHTML="";
+        if(!data.length){tb.innerHTML='<tr><td colspan="11" class="px-gutter-md py-gutter-lg text-center text-[14px] text-light-on-surface-variant">Tidak ada dokumen yang cocok.</td></tr>';return;}
+        data.forEach(i=>{
+          const tr=document.createElement("tr");tr.className="hover:bg-light-surface-container-low cursor-pointer";
+          tr.innerHTML=`<td class="px-gutter-sm py-gutter-sm text-center"><input type="checkbox" data-action="select" aria-label="Pilih ${escapeHTML(i.kode)} untuk dicetak" ${selectedHistoryItems.has(i)?"checked":""} class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"></td><td class="px-gutter-sm py-gutter-sm text-[14px] text-light-on-surface-variant whitespace-nowrap">${escapeHTML(tanggal(i.tanggal))}</td><td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-primary whitespace-nowrap">${escapeHTML(i.kode)}</td><td class="px-gutter-sm py-gutter-sm text-[14px]">${escapeHTML(i.nama)}</td><td class="px-gutter-sm py-gutter-sm text-[14px]">${escapeHTML(i.company||"—")}</td><td class="px-gutter-sm py-gutter-sm text-[14px]">${escapeHTML(i.supplier||"—")}</td><td class="px-gutter-sm py-gutter-sm font-mono text-[12px] whitespace-nowrap">${escapeHTML(i.noInvoice||"—")}</td><td class="px-gutter-sm py-gutter-sm font-mono text-[12px] whitespace-nowrap">${escapeHTML(i.noFaktur||"—")}</td><td class="px-gutter-sm py-gutter-sm text-[14px]">${escapeHTML(i.keterangan||"—")}</td><td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap font-mono text-[13px]">${formatSubtotal(i.nominal)}</td><td class="px-gutter-sm py-gutter-sm text-center"><div class="inline-flex items-center gap-1"><button type="button" data-action="edit" aria-label="Edit rincian dokumen" class="w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center hover:text-light-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button></div></td>`;
+          const checkbox=tr.querySelector('[data-action="select"]');
+          checkbox.addEventListener("click",event=>event.stopPropagation());
+          checkbox.addEventListener("change",event=>{
+            if(event.target.checked)selectedHistoryItems.add(i);else selectedHistoryItems.delete(i);
+            activeSlipItems=[...selectedHistoryItems];
+            if(activeSlipItems.length){
+              const dates=new Set(activeSlipItems.map(item=>item.tanggal));
+              $("slip-number").textContent="Pilihan ("+activeSlipItems.length+")";
+              $("slip-date").textContent=dates.size===1?tanggal(activeSlipItems[0].tanggal):"Beragam";
+            }else{$("slip-number").textContent="—";$("slip-date").textContent="—";}
+            updateSelectionControls();renderSlip();
+          });
+          const selectReceipt=()=>{selectedHistoryItems.clear();activeSlipItems=riwayat.filter(item=>item.id===i.id);$("slip-number").textContent=i.id;$("slip-date").textContent=tanggal(i.tanggal);updateSelectionControls();renderRiwayat();renderSlip();};
+          tr.addEventListener("click",selectReceipt);
+          tr.querySelector('[data-action="edit"]').addEventListener("click",event=>{event.stopPropagation();openEdit(i);});
+          const deleteButton=document.createElement("button");
+          deleteButton.type="button";
+          deleteButton.setAttribute("aria-label","Hapus rincian "+i.kode);
+          deleteButton.className="w-8 h-8 rounded border border-light-outline-variant inline-flex items-center justify-center text-light-error hover:bg-light-error-container";
+          deleteButton.innerHTML='<span class="material-symbols-outlined text-[18px]">delete</span>';
+          tr.querySelector("td:last-child > div").appendChild(deleteButton);
+          deleteButton.addEventListener("click",event=>{
+            event.stopPropagation();
+            openDeleteConfirmation(i);
+          });
+          tb.appendChild(tr);
+        });
+      }
+      function openEdit(item){
+        editingReceipt=item;
+        $("edit-tanggal").value=item.tanggal||"";
+        $("edit-kode").value=item.kode||"";
+        $("edit-nama").value=item.nama||"";
+        $("edit-company").value=item.company||"";
+        $("edit-supplier").value=item.supplier||"";
+        $("edit-invoice").value=item.noInvoice||"";
+        $("edit-faktur").value=item.noFaktur||"";
+        $("edit-keterangan").value=item.keterangan||"Invoice";
+        $("edit-nominal").value=Number(item.nominal)||0;
+        $("modal-edit-riwayat").hidden=false;
+        $("edit-kode").focus();
+      }
+      function closeEdit(){editingReceipt=null;$("modal-edit-riwayat").hidden=true;}
+      function openDeleteConfirmation(item){
+        pendingDeleteItem=item;
+        $("confirm-delete-message").textContent="Hapus rincian "+item.kode+" — "+item.nama+"?";
+        $("modal-confirm-delete").hidden=false;
+        $("btn-cancel-delete").focus();
+      }
+      function closeDeleteConfirmation(){pendingDeleteItem=null;$("modal-confirm-delete").hidden=true;}
+      $("btn-cancel-delete").addEventListener("click",closeDeleteConfirmation);
+      $("modal-confirm-delete").addEventListener("click",event=>{if(event.target===event.currentTarget)closeDeleteConfirmation();});
+      document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("modal-confirm-delete").hidden)closeDeleteConfirmation();});
+      $("btn-confirm-delete").addEventListener("click",async()=>{
+        if(!pendingDeleteItem)return;
+        const item=pendingDeleteItem;
+        try{
+          await historyRequest("DELETE","/api/history/"+encodeURIComponent(item.recordId));
+        }catch(error){
+          setDatabaseStatus("Gagal menghapus riwayat: "+error.message,true);
+          return;
+        }
+        riwayat=riwayat.filter(entry=>entry!==item);
+        selectedHistoryItems.delete(item);
+        activeSlipItems=activeSlipItems.filter(entry=>entry!==item);
+        setDatabaseStatus("Riwayat tersimpan di SQLite.");
+        metrics();updateSelectionControls();renderRiwayat();renderSlip();
+        if(selectedHistoryItems.size){
+          activeSlipItems=[...selectedHistoryItems];
+          const dates=new Set(activeSlipItems.map(entry=>entry.tanggal));
+          $("slip-number").textContent="Pilihan ("+activeSlipItems.length+")";
+          $("slip-date").textContent=dates.size===1?tanggal(activeSlipItems[0].tanggal):"Beragam";
+          renderSlip();
+        }else if(!activeSlipItems.length){
+          $("slip-number").textContent="—";
+          $("slip-date").textContent="—";
+        }
+        closeDeleteConfirmation();
+      });
+      $("form-edit-riwayat").addEventListener("submit",async event=>{
+        event.preventDefault();
+        if(!editingReceipt)return;
+        const previousValues={...editingReceipt};
+        editingReceipt.tanggal=$("edit-tanggal").value;
+        editingReceipt.kode=$("edit-kode").value.trim().toUpperCase();
+        editingReceipt.nama=$("edit-nama").value.trim();
+        editingReceipt.company=$("edit-company").value.trim();
+        editingReceipt.supplier=$("edit-supplier").value.trim();
+        editingReceipt.noInvoice=$("edit-invoice").value.trim();
+        editingReceipt.noFaktur=$("edit-faktur").value.trim();
+        editingReceipt.keterangan=$("edit-keterangan").value;
+        editingReceipt.nominal=Number($("edit-nominal").value)||0;
+        try{
+          await historyRequest("PUT","/api/history/"+encodeURIComponent(editingReceipt.recordId),editingReceipt);
+        }catch(error){
+          Object.assign(editingReceipt,previousValues);
+          setDatabaseStatus("Gagal menyimpan perubahan: "+error.message,true);
+          return;
+        }
+        setDatabaseStatus("Perubahan tersimpan di SQLite.");
+        if(activeSlipItems.includes(editingReceipt)&&activeSlipItems.length===1){$("slip-number").textContent=editingReceipt.id;$("slip-date").textContent=tanggal(editingReceipt.tanggal);}
+        metrics();renderRiwayat();renderSlip();closeEdit();
+      });
+      $("btn-close-edit").addEventListener("click",closeEdit);
+      $("btn-cancel-edit").addEventListener("click",closeEdit);
+      $("modal-edit-riwayat").addEventListener("click",event=>{if(event.target===event.currentTarget)closeEdit();});
+      function renderSlip(){
+        const tb=$("slip-tbody");tb.innerHTML="";let total=0;
+        activeSlipItems.forEach(i=>{
+          total+=Number(i.nominal)||0;
+          const tr=document.createElement("tr");
+          const numbers=[i.noInvoice?"Invoice: "+escapeHTML(i.noInvoice):"",i.noFaktur?"Faktur Pajak: "+escapeHTML(i.noFaktur):""].filter(Boolean).join("<br>");
+          tr.innerHTML=`<td class="px-gutter-sm py-gutter-xs text-[12px] whitespace-nowrap">${escapeHTML(tanggal(i.tanggal))}</td><td class="px-gutter-sm py-gutter-xs text-[10px]">${numbers||"—"}</td><td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(i.nama)}</td><td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(i.company||"—")}</td><td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(i.supplier||"—")}</td><td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap font-mono text-[12px]">${formatSubtotal(i.nominal)}</td>`;
+          tb.appendChild(tr);
+        });
+        $("slip-total").textContent=rupiah(total);
+        renderSlipPrint();
+      }
+      function renderSlipPrint(){
+        const container=$("slip-print-content");
+        container.innerHTML="";
+        const header=document.createElement("header");
+        const title=document.createElement("h3");
+        title.textContent="TANDA TERIMA DOKUMEN";
+        const receipt=document.createElement("p");
+        receipt.textContent=$("slip-number").textContent+" — "+$("slip-date").textContent;
+        const printDate=document.createElement("span");
+        printDate.id="slip-print-date";
+        header.append(title,receipt,printDate);
+        container.appendChild(header);
+
+        const companies=new Map();
+        activeSlipItems.forEach(item=>{
+          const company=String(item.company||"").trim()||"Tanpa Company";
+          if(!companies.has(company))companies.set(company,[]);
+          companies.get(company).push(item);
+        });
+        companies.forEach((items,company)=>{
+          const section=document.createElement("section");
+          const heading=document.createElement("h4");
+          heading.textContent="Company: "+company;
+          section.appendChild(heading);
+          const table=document.createElement("table");
+          table.className="text-left";
+          table.innerHTML="<thead><tr><th>Tanggal</th><th>Nomor</th><th>Jenis Barang/Jasa</th><th>Supplier</th><th class=\"text-right\">Subtotal</th></tr></thead><tbody></tbody><tfoot><tr><td colspan=\"4\"><strong>Total Subtotal</strong></td><td class=\"text-right\"></td></tr></tfoot>";
+          const tbody=table.querySelector("tbody");
+          let companyTotal=0;
+          items.forEach(item=>{
+            companyTotal+=Number(item.nominal)||0;
+            const row=document.createElement("tr");
+            const date=document.createElement("td");
+            date.textContent=tanggal(item.tanggal);
+            const numbers=document.createElement("td");
+            if(item.noInvoice){numbers.append("Invoice: "+item.noInvoice);}
+            if(item.noInvoice&&item.noFaktur)numbers.appendChild(document.createElement("br"));
+            if(item.noFaktur)numbers.append("Faktur Pajak: "+item.noFaktur);
+            if(!item.noInvoice&&!item.noFaktur)numbers.textContent="—";
+            const name=document.createElement("td");
+            name.textContent=item.nama||"";
+            const supplier=document.createElement("td");
+            supplier.textContent=item.supplier||"—";
+            const subtotal=document.createElement("td");
+            subtotal.className="text-right";
+            subtotal.textContent=formatSubtotal(item.nominal);
+            row.append(date,numbers,name,supplier,subtotal);
+            tbody.appendChild(row);
+          });
+          table.querySelector("tfoot td:last-child").textContent=rupiah(companyTotal);
+          section.appendChild(table);
+          container.appendChild(section);
+        });
+      }
+      function renderMaster(){
+        const tb=$("master-tbody");tb.innerHTML="";
+        excelMaster.forEach(row=>{
+          const tr=document.createElement("tr");tr.className="hover:bg-light-surface-container-low cursor-pointer";
+          tr.innerHTML=`<td class="px-gutter-md py-gutter-xs font-mono text-[12px] text-light-primary">${escapeHTML(row.kode)}</td><td class="px-gutter-md py-gutter-xs text-[12px]">${escapeHTML(row.nama)}</td><td class="px-gutter-md py-gutter-xs text-[12px]">${escapeHTML(row.company||"—")}</td><td class="px-gutter-md py-gutter-xs text-[12px]">${escapeHTML(row.supplier||"—")}</td><td class="px-gutter-md py-gutter-xs text-right font-mono text-[12px]">${formatSubtotal(row.nominal)}</td>`;
+          tr.onclick=()=>{$("input-kode").value=row.kode;lookup(row.kode);$("modal-master").hidden=true;};
+          tb.appendChild(tr);
+        });
+      }
+      function updateAdd(){ $("btn-add-receipt").disabled=currentMatchedDocs.length===0; }
+      function lookup(raw){
+        const code=(raw||"").trim().toUpperCase(),status=$("lookup-status"),tbody=$("lookup-results");
+        currentMatchedDocs=code?excelMaster.filter(doc=>doc.kode.toUpperCase()===code):[];
+        tbody.innerHTML="";
+        if(!code){$("input-company").value="";status.textContent="Menunggu FP...";status.className="text-[12px] font-semibold text-light-on-surface-variant";tbody.innerHTML='<tr><td colspan="4" class="px-gutter-sm py-gutter-sm text-[12px] text-light-on-surface-variant">Masukkan kode FP untuk melihat rincian.</td></tr>';}
+        else if(currentMatchedDocs.length){
+          $("input-company").value=currentMatchedDocs[0].company||"";
+          status.textContent=currentMatchedDocs.length+" rincian ditemukan untuk FP "+code;
+          status.className="text-[12px] font-semibold text-light-primary";
+          currentMatchedDocs.forEach(doc=>{const row=document.createElement("tr");row.innerHTML=`<td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(doc.nama)}</td><td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(doc.company||"—")}</td><td class="px-gutter-sm py-gutter-xs text-[12px]">${escapeHTML(doc.supplier||"—")}</td><td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap font-mono text-[12px]">${formatSubtotal(doc.nominal)}</td>`;tbody.appendChild(row);});
+        }else{
+          $("input-company").value="";
+          status.textContent="FP tidak ditemukan";status.className="text-[12px] font-semibold text-light-error";
+          tbody.innerHTML='<tr><td colspan="4" class="px-gutter-sm py-gutter-sm text-[12px] text-light-on-surface-variant">Tidak ada rincian untuk FP ini.</td></tr>';
+        }
+        updateAdd();
+      }
+      $("input-kode").addEventListener("input",e=>lookup(e.target.value));
+      $("form-lookup").addEventListener("keydown",event=>{
+        if(event.key==="Enter")event.preventDefault();
+      });
+      $("form-lookup").addEventListener("submit",async e=>{
+        e.preventDefault();
+        if(!historyReady){
+          $("form-feedback").textContent="Database SQLite belum siap. Periksa koneksi server.";
+          return;
+        }
+        if(!currentMatchedDocs.length)return;
+        const tgl=$("input-tanggal").value||"2026-12-11";
+        const receiptId="TTD-"+tgl.slice(0,4)+"-"+Date.now();
+        const note=$("input-keterangan").value.trim();
+        const company=$("input-company").value.trim();
+        const invoice=$("input-invoice").value.trim(),taxNumber=$("input-faktur").value.trim();
+        const newItems=currentMatchedDocs.map(doc=>({...doc,id:receiptId,tanggal:tgl,company,keterangan:note,noInvoice:invoice,noFaktur:taxNumber}));
+        let savedItems;
+        try{
+          savedItems=await historyRequest("POST","/api/history",newItems);
+        }catch(error){
+          setDatabaseStatus("Gagal menyimpan tanda terima: "+error.message,true);
+          $("form-feedback").textContent="Tanda terima tidak disimpan. Periksa koneksi ke database.";
+          return;
+        }
+        newItems.splice(0,newItems.length,...savedItems);
+        riwayat.unshift(...newItems);activeSlipItems=newItems;selectedHistoryItems.clear();updateSelectionControls();
+        setDatabaseStatus("Riwayat tersimpan di SQLite.");
+        $("slip-number").textContent=receiptId;$("slip-date").textContent=tanggal(tgl);
+        $("form-feedback").textContent=newItems.length+" rincian tersimpan ke SQLite.";
+        $("input-kode").value="";$("input-company").value="";$("input-invoice").value="";$("input-faktur").value="";$("input-keterangan").value="";lookup("");
+        metrics();renderRiwayat();renderSlip();
+      });
+      $("search-riwayat").addEventListener("input",renderRiwayat);
+      function updatePrintTimestamp(){
+        const timestamp=new Intl.DateTimeFormat("id-ID",{dateStyle:"medium",timeStyle:"short"}).format(new Date());
+        $("slip-print-date").textContent="Tanggal cetak: "+timestamp;
+      }
+      window.addEventListener("beforeprint",updatePrintTimestamp);
+      $("btn-print-slip").addEventListener("click",updatePrintTimestamp,true);
+      $("btn-print-slip").onclick=()=>{window.print();};
+      function openMaster(){renderMaster();$("modal-master").hidden=false;} $("btn-import-excel").onclick=openMaster; $("btn-open-master").onclick=openMaster; $("btn-close-master").onclick=()=>$("modal-master").hidden=true;
+      $("modal-master").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.hidden=true;});
+      $("input-csv-file").addEventListener("change",async e=>{
+        const file=e.target.files[0];
+        if(!file)return;
+        const feedback=$("import-feedback");
+        feedback.textContent="Membaca file...";
+        feedback.className="w-full text-[12px] text-light-on-surface-variant";
+        try{
+          const workbook=XLSX.read(await file.arrayBuffer(),{type:"array"});
+          const normalize=value=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+          const targetNames=new Set(["komputer","kendaraan","gedung"]);
+          const targetSheets=workbook.SheetNames.filter(name=>targetNames.has(name.trim().toLowerCase()));
+          if(!targetSheets.length)throw new Error("File tidak memiliki sheet Komputer, Kendaraan, atau Gedung.");
+          const parsed=[];
+          for(const sheetName of targetSheets){
+            const rows=XLSX.utils.sheet_to_json(workbook.Sheets[sheetName],{header:1,defval:"",raw:false});
+            if(!rows.length)continue;
+            const combinedHeaders=(row,nextRow=[])=>row.map((value,index)=>normalize(value)||normalize(nextRow[index]));
+            const headerIndex=rows.findIndex((row,index)=>{
+              const headers=combinedHeaders(row,rows[index+1]||[]);
+              return headers.includes("fp")&&headers.includes("jenisbarangjasa")&&headers.includes("company")&&headers.includes("supplier")&&headers.includes("subtotal");
+            });
+            if(headerIndex<0)throw new Error(`Header FP, Jenis Barang/Jasa, Company, Supplier, dan Subtotal tidak ditemukan di sheet ${sheetName}.`);
+            const headers=combinedHeaders(rows[headerIndex],rows[headerIndex+1]||[]);
+            const columns={fp:headers.indexOf("fp"),item:headers.indexOf("jenisbarangjasa"),company:headers.indexOf("company"),supplier:headers.indexOf("supplier"),subtotal:headers.indexOf("subtotal")};
+            const hasSecondHeader=normalize(rows[headerIndex][columns.item])!=="jenisbarangjasa"&&normalize(rows[headerIndex+1]?.[columns.item])==="jenisbarangjasa";
+            let previousCode="",previousCompany="";
+            rows.slice(headerIndex+(hasSecondHeader?2:1)).forEach(row=>{
+              const code=String(row[columns.fp]??"").trim()||previousCode;
+              const item=String(row[columns.item]??"").trim();
+              const companyValue=String(row[columns.company]??"").trim();
+              if(companyValue)previousCompany=companyValue;
+              const company=companyValue||previousCompany;
+              const supplier=String(row[columns.supplier]??"").trim();
+              const subtotal=String(row[columns.subtotal]??"").trim();
+              if(!code){if(item) return;return;}
+              previousCode=code;
+              if(!item&&!company&&!supplier&&!subtotal)return;
+              const rawSubtotal=row[columns.subtotal];
+              parsed.push({kode:code.toUpperCase(),nama:item,company,supplier,noInvoice:"",noFaktur:"",keterangan:"",nominal:subtotal===""?null:typeof rawSubtotal==="number"?rawSubtotal:parseInt(subtotal.replace(/[^0-9]/g,""),10)||0});
+            });
+          }
+          const masterByCode=new Map();
+          parsed.forEach(row=>{
+            if(!row.nama)return;
+            const existing=masterByCode.get(row.kode);
+            if(!existing)masterByCode.set(row.kode,row);
+            else if(!existing.company&&row.company)existing.company=row.company;
+          });
+          const validRows=[...masterByCode.values()];
+          if(!validRows.length)throw new Error("Tidak ada rincian barang/jasa dengan FP yang valid pada tiga sheet tersebut.");
+          localStorage.setItem(masterStorageKey,JSON.stringify(validRows));
+          excelMaster.splice(0,excelMaster.length,...validRows);
+          metrics();renderMaster();lookup($("input-kode").value);
+          feedback.textContent=`Berhasil menyimpan ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
+          feedback.className="w-full text-[12px] text-light-primary";
+        }catch(error){
+          feedback.textContent=error.message||"File gagal dibaca. Coba format Excel atau CSV yang valid.";
+          feedback.className="w-full text-[12px] text-light-error";
+        }finally{
+          e.target.value="";
+        }
+      });
+      if(Array.isArray(excelMaster)&&excelMaster.length&&localStorage.getItem(masterStorageKey))$("import-feedback").textContent="Data Excel tersimpan dan siap digunakan.";
+      metrics();renderRiwayat();renderSlip();updateSelectionControls();initializeHistory();
+    })();
+  </script>
+</body>
+</html>
