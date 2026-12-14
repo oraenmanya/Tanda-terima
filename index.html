@@ -76,6 +76,7 @@
         <button id="btn-open-master" type="button" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low text-[14px] font-semibold">Master Kode Excel</button>
       </nav>
       <div class="flex items-center gap-gutter-sm">
+        <button id="btn-refresh-excel" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-white text-[14px] font-semibold hover:bg-light-primary-container"><span class="material-symbols-outlined text-[18px]">sync</span><span class="hidden sm:inline">Refresh Excel</span></button>
         <button id="btn-import-excel" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-white border border-light-outline-variant text-[14px] font-semibold hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-[18px] text-light-primary">upload_file</span><span class="hidden sm:inline">Import Excel</span></button>
       </div>
     </div>
@@ -512,7 +513,11 @@
       window.addEventListener("beforeprint",updatePrintTimestamp);
       $("btn-print-slip").addEventListener("click",updatePrintTimestamp,true);
       $("btn-print-slip").onclick=()=>{window.print();};
-      function openMaster(){renderMaster();$("modal-master").hidden=false;} $("btn-import-excel").onclick=openMaster; $("btn-open-master").onclick=openMaster; $("btn-close-master").onclick=()=>$("modal-master").hidden=true;
+      function openMaster(){renderMaster();$("modal-master").hidden=false;}
+      $("btn-import-excel").onclick=openMaster;
+      $("btn-refresh-excel").onclick=()=>{openMaster();$("input-csv-file").click();};
+      $("btn-open-master").onclick=openMaster;
+      $("btn-close-master").onclick=()=>$("modal-master").hidden=true;
       $("modal-master").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.hidden=true;});
       $("input-csv-file").addEventListener("change",async e=>{
         const file=e.target.files[0];
@@ -567,7 +572,7 @@
           localStorage.setItem(masterStorageKey,JSON.stringify(validRows));
           excelMaster.splice(0,excelMaster.length,...validRows);
           metrics();renderMaster();lookup($("input-kode").value);
-          feedback.textContent=`Berhasil menyimpan ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
+          feedback.textContent=`Berhasil refresh dan autosave ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
           feedback.className="w-full text-[12px] text-light-primary";
         }catch(error){
           feedback.textContent=error.message||"File gagal dibaca. Coba format Excel atau CSV yang valid.";
