@@ -32,11 +32,22 @@ def connect_database(database_path):
             supplier TEXT NOT NULL DEFAULT '',
             no_invoice TEXT NOT NULL DEFAULT '',
             no_faktur TEXT NOT NULL DEFAULT '',
+            no_po TEXT NOT NULL DEFAULT '',
+            no_gr TEXT NOT NULL DEFAULT '',
             keterangan TEXT NOT NULL DEFAULT '',
             nominal REAL
         )
         """
     )
+    columns = {
+        row["name"] for row in connection.execute("PRAGMA table_info(receipt_history)")
+    }
+    for column in ("no_po", "no_gr"):
+        if column not in columns:
+            connection.execute(
+                "ALTER TABLE receipt_history ADD COLUMN %s TEXT NOT NULL DEFAULT ''"
+                % column
+            )
     return connection
 
 
@@ -61,6 +72,8 @@ def record_from_row(row):
         "supplier": row["supplier"],
         "noInvoice": row["no_invoice"],
         "noFaktur": row["no_faktur"],
+        "noPO": row["no_po"],
+        "noGR": row["no_gr"],
         "keterangan": row["keterangan"],
         "nominal": row["nominal"],
     }
@@ -79,6 +92,8 @@ def normalize_record(record):
         str(record.get("supplier") or ""),
         str(record.get("noInvoice") or ""),
         str(record.get("noFaktur") or ""),
+        str(record.get("noPO") or ""),
+        str(record.get("noGR") or ""),
         str(record.get("keterangan") or ""),
         float(record["nominal"]) if record.get("nominal") not in (None, "") else None,
     )
@@ -140,8 +155,9 @@ def create_handler(database_path):
                         """
                         INSERT INTO receipt_history (
                             record_id, receipt_id, tanggal, kode, nama, company,
-                            supplier, no_invoice, no_faktur, keterangan, nominal
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            supplier, no_invoice, no_faktur, no_po, no_gr,
+                            keterangan, nominal
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         normalized,
                     )
@@ -158,8 +174,10 @@ def create_handler(database_path):
                             "supplier": row[6],
                             "noInvoice": row[7],
                             "noFaktur": row[8],
-                            "keterangan": row[9],
-                            "nominal": row[10],
+                            "noPO": row[9],
+                            "noGR": row[10],
+                            "keterangan": row[11],
+                            "nominal": row[12],
                         }
                         for row in normalized
                     ],
@@ -191,7 +209,8 @@ def create_handler(database_path):
                         """
                         UPDATE receipt_history SET
                             receipt_id=?, tanggal=?, kode=?, nama=?, company=?,
-                            supplier=?, no_invoice=?, no_faktur=?, keterangan=?, nominal=?
+                            supplier=?, no_invoice=?, no_faktur=?, no_po=?, no_gr=?,
+                            keterangan=?, nominal=?
                         WHERE record_id=?
                         """,
                         (*normalized[1:], record_id),
