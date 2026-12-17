@@ -1,3 +1,5 @@
+name: tanda-terima
+
 services:
   arsip-hijau:
     build: .
