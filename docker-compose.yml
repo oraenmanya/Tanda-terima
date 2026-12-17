@@ -1,0 +1,18 @@
+name: tanda-terima
+
+services:
+  arsip-hijau:
+    build: .
+    container_name: arsip-hijau
+    restart: unless-stopped
+    volumes:
+      - arsip-data:/data
+    networks:
+      - npm-net
+
+volumes:
+  arsip-data:
+
+networks:
+  npm-net:
+    external: true
