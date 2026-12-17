@@ -32,6 +32,7 @@
     html { scroll-behavior:smooth }
     @media print {
       @page { margin: 12mm }
+      @page checklist { size: A4 portrait; margin: 12mm }
       body * { visibility: hidden !important }
       #slip-table, #slip-table * { visibility: visible !important }
       #slip-table {
@@ -63,6 +64,115 @@
         font-size: 8px;
         font-weight: 400;
       }
+      #view-document-checklist:not([hidden]),
+      #view-document-checklist:not([hidden]) * { visibility: visible !important }
+      #view-document-checklist:not([hidden]) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: 0;
+        page: checklist;
+      }
+      #view-document-checklist:not([hidden]) > div {
+        max-width: none !important;
+        border: 0 !important;
+        padding: 0 !important;
+      }
+      #view-document-checklist table { width: 100%; border-collapse: collapse }
+      #view-document-checklist th, #view-document-checklist td {
+        border: 1px solid #9ca3af;
+        padding: 4px 6px;
+        color: #111827;
+      }
+      #view-document-checklist select,
+      #view-document-checklist input:not([type="checkbox"]) {
+        border: 0 !important;
+        background: transparent !important;
+        padding: 0 !important;
+        color: #111827 !important;
+      }
+      #checklist-screen-content { display: none !important }
+      #checklist-print-content {
+        display: block !important;
+        width: 100%;
+        height: 273mm;
+      }
+      .checklist-print-page {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 3mm;
+        width: 100%;
+        height: 273mm;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .checklist-print-page:not(:last-child) {
+        page-break-after: always;
+        break-after: page;
+      }
+      .checklist-print-card {
+        overflow: hidden;
+        border: 1px solid #9ca3af;
+        padding: 2mm;
+        color: #111827;
+        font-size: 7pt;
+        line-height: 1.1;
+      }
+      .checklist-print-card h3 {
+        margin: 0 0 1.5mm;
+        text-align: center;
+        font-size: 8pt;
+        font-weight: 700;
+      }
+      #view-document-checklist .checklist-print-meta {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 18mm;
+        gap: 1mm;
+        margin-bottom: 1.5mm;
+      }
+      #view-document-checklist .checklist-print-meta p { margin: 0; overflow-wrap: anywhere }
+      #view-document-checklist .checklist-print-signature {
+        grid-column: 2;
+        grid-row: 1 / span 5;
+        display: flex;
+        flex-direction: column;
+        gap: 1mm;
+      }
+      #view-document-checklist .checklist-print-signature-box {
+        flex: 1;
+        min-height: 8mm;
+        border: 1px solid #9ca3af;
+      }
+      #view-document-checklist .checklist-print-card table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      #view-document-checklist .checklist-print-card th,
+      #view-document-checklist .checklist-print-card td {
+        border: 1px solid #9ca3af;
+        padding: 0.6mm 1mm;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+      }
+      #view-document-checklist .checklist-print-card th:last-child,
+      #view-document-checklist .checklist-print-card td:last-child {
+        width: 9mm;
+        text-align: center;
+      }
+      #view-document-checklist .checklist-print-checkbox {
+        display: inline-flex;
+        width: 2.5mm;
+        height: 2.5mm;
+        align-items: center;
+        justify-content: center;
+        border: 0.3mm solid #111827;
+        font-size: 6pt;
+        line-height: 1;
+      }
+      #btn-print-checklist { display: none !important }
     }
   </style>
 </head>
@@ -84,7 +194,22 @@
     </div>
   </header>
 
-  <main class="max-w-[1440px] w-full mx-auto px-page-margin py-gutter-lg">
+  <main class="max-w-[1440px] w-full mx-auto flex flex-col lg:flex-row">
+    <aside class="w-full shrink-0 border-b border-light-outline-variant px-page-margin py-gutter-md lg:w-56 lg:border-b-0 lg:border-r lg:px-gutter-md lg:py-gutter-lg" aria-label="Navigasi tampilan">
+      <p class="mb-gutter-sm px-gutter-sm text-[11px] font-semibold uppercase tracking-wide text-light-on-surface-variant">Menu Utama</p>
+      <nav class="flex flex-col gap-gutter-xs">
+        <button type="button" data-view-target="document-receipt" aria-current="page" class="flex w-full items-center gap-gutter-sm rounded-md bg-light-secondary-container px-gutter-sm py-gutter-sm text-left text-[14px] font-semibold text-light-on-secondary-container">
+          <span class="material-symbols-outlined text-[18px]">receipt_long</span>Document Receipt
+        </button>
+        <button type="button" data-view-target="goods-receipt" class="flex w-full items-center gap-gutter-sm rounded-md px-gutter-sm py-gutter-sm text-left text-[14px] font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">inventory_2</span>Goods Receipt
+        </button>
+        <button type="button" data-view-target="document-checklist" class="flex w-full items-center gap-gutter-sm rounded-md px-gutter-sm py-gutter-sm text-left text-[14px] font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">fact_check</span>Document Checklist
+        </button>
+      </nav>
+    </aside>
+    <div id="view-document-receipt" class="min-w-0 flex-1 px-page-margin py-gutter-lg">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md mb-gutter-lg">
       <div class="bg-white border border-light-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md"><div class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center"><span class="material-symbols-outlined">description</span></div><div><p class="text-[12px] text-light-on-surface-variant">Dokumen Tersimpan</p><p id="metric-count" class="font-headline text-[18px] font-bold">6 Dokumen</p></div></div>
       <div class="bg-white border border-light-outline-variant rounded-md p-gutter-md flex items-center gap-gutter-md"><div class="w-10 h-10 rounded bg-light-surface-container-high text-light-primary flex items-center justify-center"><span class="material-symbols-outlined">database</span></div><div><p class="text-[12px] text-light-on-surface-variant">Data Excel</p><p id="metric-master" class="font-headline text-[18px] font-bold">8 Rincian</p></div></div>
@@ -137,6 +262,85 @@
         </article>
       </aside>
     </div>
+    </div>
+    <section id="view-goods-receipt" hidden class="min-w-0 flex-1 px-page-margin py-gutter-lg" aria-labelledby="goods-receipt-title">
+      <div class="rounded-md border border-light-outline-variant bg-white p-gutter-lg">
+        <h2 id="goods-receipt-title" class="font-headline text-[20px] font-semibold">Goods Receipt</h2>
+        <p class="mt-gutter-sm text-[14px] text-light-on-surface-variant">Tampilan Goods Receipt akan disiapkan di sini.</p>
+      </div>
+    </section>
+    <section id="view-document-checklist" hidden class="min-w-0 flex-1 px-page-margin py-gutter-lg" aria-labelledby="document-checklist-title">
+      <div class="mx-auto max-w-3xl rounded-md border border-light-outline-variant bg-white p-gutter-lg">
+        <div id="checklist-screen-content">
+          <h2 id="document-checklist-title" class="mb-gutter-lg text-center font-headline text-[20px] font-bold">Purchasing Checklist</h2>
+          <div class="mb-gutter-md flex flex-wrap justify-end gap-gutter-sm">
+            <button id="btn-add-checklist" type="button" disabled class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant px-gutter-md py-gutter-sm text-[12px] font-semibold hover:bg-light-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="material-symbols-outlined text-[18px]">playlist_add</span>Tambah Checklist
+            </button>
+            <button id="btn-print-checklist" type="button" class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant px-gutter-md py-gutter-sm text-[12px] font-semibold hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]">print</span><span id="btn-print-checklist-label">Cetak Checklist</span>
+            </button>
+          </div>
+        <div class="mb-gutter-md grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-[14px] font-semibold">Kode FP:</span>
+            <select id="checklist-fp" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="">Pilih Kode FP...</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-[14px] font-semibold">PIC Purchasing:</span>
+            <select id="checklist-pic" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="">Pilih PIC Purchasing...</option>
+              <option value="Adit">Adit</option>
+              <option value="Aulia">Aulia</option>
+              <option value="Dimas">Dimas</option>
+            </select>
+          </label>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="text-[14px] font-semibold">Paraf PIC:</span>
+            <div role="img" aria-label="Kotak untuk paraf PIC Purchasing" class="h-12 w-28 border border-light-outline-variant bg-white"></div>
+          </div>
+        </div>
+        <div class="mb-gutter-md grid grid-cols-1 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-[14px] font-semibold">Barang yang dibeli:</span>
+            <input id="checklist-item" type="text" readonly placeholder="Otomatis terisi dari Jenis Barang/Jasa" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
+          </label>
+          <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-[14px] font-semibold">No PO:</span>
+              <input id="checklist-no-po" type="text" readonly placeholder="Diambil dari kolom 11 Excel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-[14px] font-semibold">No GR:</span>
+              <input id="checklist-no-gr" type="text" readonly placeholder="Diambil dari kolom 12 Excel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
+            </label>
+          </div>
+        </div>
+        <p id="checklist-status" class="mb-gutter-sm text-[12px] text-light-on-surface-variant" role="status"></p>
+        <div class="mb-gutter-md rounded border border-light-outline-variant p-gutter-sm">
+          <p class="mb-gutter-xs text-[12px] font-semibold">Daftar checklist cetak (<span id="checklist-queue-count">0</span>)</p>
+          <ul id="checklist-queue-list" class="flex flex-col gap-gutter-xs text-[12px]">
+            <li class="text-light-on-surface-variant">Belum ada checklist tambahan.</li>
+          </ul>
+          <p id="checklist-queue-status" class="mt-gutter-xs text-[12px] text-light-on-surface-variant" role="status"></p>
+        </div>
+        <div class="overflow-x-auto border border-light-outline-variant">
+          <table class="w-full border-collapse text-left text-[14px]">
+            <thead class="bg-light-surface-container-low">
+              <tr>
+                <th scope="col" class="border border-light-outline-variant px-gutter-sm py-gutter-xs text-center font-semibold">Items</th>
+                <th scope="col" class="w-20 border border-light-outline-variant px-gutter-sm py-gutter-xs text-center font-semibold">Done</th>
+              </tr>
+            </thead>
+            <tbody id="checklist-items"></tbody>
+          </table>
+        </div>
+        </div>
+        <div id="checklist-print-content" class="hidden" aria-hidden="true"></div>
+      </div>
+    </section>
   </main>
 
   <div id="modal-master" hidden class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="modal-master-title">
@@ -208,6 +412,31 @@
         {kode:"SJ-9044",nama:"Surat Jalan Pengiriman Kabel Panel — PT Listrik Utama",noInvoice:"",noFaktur:"",keterangan:"Surat Jalan",nominal:14900000}
       ]
       const masterStorageKey="arsip-hijau-purchasing-2025-v1";
+      const checklistStorageKey="arsip-hijau-document-checklist-v1";
+      const checklistDocuments=[
+        "FPB (Form Permintaan Barang)",
+        "FPU (Form Permintaan Uang)",
+        "Quotation / Penawaran Harga Vendor",
+        "Perbandingan Harga (Comparison Price)",
+        "Approval / Persetujuan Atasan",
+        "PO (Purchase Order)",
+        "Konfirmasi PO ke Vendor",
+        "Delivery Order (DO)",
+        "Surat Jalan",
+        "Bukti Penerimaan Barang (Goods Receipt)",
+        "BAST (Berita Acara Serah Terima)",
+        "Invoice",
+        "Faktur Pajak",
+        "Kwitansi",
+        "Bukti Pembayaran",
+        "Garansi / Warranty (Jika Ada)",
+        "Manual Book / Sertifikat (Jika Ada)",
+        "STNK",
+        "BPKB"
+      ];
+      const checklistPicOptions=["Adit","Aulia","Dimas"];
+      const checklistPrintQueue=[];
+      const checklistPrintQueueLimit=8;
       try{
         const savedMaster=JSON.parse(localStorage.getItem(masterStorageKey)||"null");
         if(Array.isArray(savedMaster)&&savedMaster.length){
@@ -229,6 +458,253 @@
       const historyStorageKey="arsip-hijau-riwayat-v1";
       let activeSlipItems=[], currentMatchedDocs=[], editingReceipt=null, pendingDeleteItem=null, selectedHistoryItems=new Set(), historyReady=false;
       const $ = id => document.getElementById(id);
+      function loadChecklistState(){
+        try{
+          const saved=JSON.parse(localStorage.getItem(checklistStorageKey)||"null");
+          if(!saved||typeof saved!=="object"||Array.isArray(saved))return{barang:"",pic:"",completed:{}};
+          return{
+            barang:typeof saved.barang==="string"?saved.barang:"",
+            pic:typeof saved.pic==="string"?saved.pic:"",
+            completed:saved.completed&&typeof saved.completed==="object"&&!Array.isArray(saved.completed)?saved.completed:{}
+          };
+        }catch(error){
+          $("checklist-status").textContent="Data checklist tidak dapat dibaca: "+error.message;
+          $("checklist-status").className="mb-gutter-sm text-[12px] text-light-error";
+          return{barang:"",pic:"",completed:{}};
+        }
+      }
+      const checklistState=loadChecklistState();
+      function saveChecklistState(){
+        try{
+          localStorage.setItem(checklistStorageKey,JSON.stringify(checklistState));
+          updateChecklistStatus();
+        }catch(error){
+          $("checklist-status").textContent="Checklist tidak dapat disimpan: "+error.message;
+          $("checklist-status").className="mb-gutter-sm text-[12px] text-light-error";
+        }
+      }
+      function updateChecklistStatus(){
+        const status=$("checklist-status");
+        const code=$("checklist-fp").value;
+        const done=code?checklistDocuments.filter((_,index)=>Boolean(checklistState.completed[code]?.[index])).length:0;
+        status.className="mb-gutter-sm text-[12px] text-light-on-surface-variant";
+        status.textContent=code?done+" dari "+checklistDocuments.length+" dokumen selesai. Perubahan tersimpan otomatis.":excelMaster.length?"Pilih Kode FP dari data Excel yang tersimpan untuk memulai checklist.":"Belum ada data barang. Impor file Excel melalui menu Document Receipt.";
+        $("btn-add-checklist").disabled=!code||checklistPrintQueue.length>=checklistPrintQueueLimit||checklistPrintQueue.some(entry=>entry.fp===code);
+        $("btn-print-checklist").disabled=!code&&!checklistPrintQueue.length;
+        $("btn-print-checklist-label").textContent=checklistPrintQueue.length?"Cetak Daftar ("+checklistPrintQueue.length+")":"Cetak Checklist";
+      }
+      function renderChecklistItems(){
+        const tbody=$("checklist-items");
+        tbody.innerHTML="";
+        const code=$("checklist-fp").value;
+        checklistDocuments.forEach((name,index)=>{
+          const row=document.createElement("tr");
+          row.className="border-b border-light-outline-variant";
+          const itemCell=document.createElement("td");
+          itemCell.className="border border-light-outline-variant px-gutter-sm py-gutter-xs";
+          itemCell.textContent=name;
+          const doneCell=document.createElement("td");
+          doneCell.className="border border-light-outline-variant px-gutter-sm py-gutter-xs text-center";
+          const checkbox=document.createElement("input");
+          checkbox.type="checkbox";
+          checkbox.setAttribute("aria-label",name+" selesai");
+          checkbox.checked=Boolean(code&&checklistState.completed[code]?.[index]);
+          checkbox.disabled=!code;
+          checkbox.className="rounded border-light-outline-variant text-light-primary focus:ring-light-primary";
+          checkbox.addEventListener("change",()=>{
+            if(!checklistState.completed[code])checklistState.completed[code]={};
+            checklistState.completed[code][index]=checkbox.checked;
+            saveChecklistState();
+            renderChecklistPrintContent();
+          });
+          doneCell.appendChild(checkbox);
+          row.append(itemCell,doneCell);
+          tbody.appendChild(row);
+        });
+        updateChecklistStatus();
+      }
+      function renderChecklistOptions(){
+        const select=$("checklist-item");
+        const fpSelect=$("checklist-fp");
+        const selectedCode=checklistState.barang;
+        fpSelect.innerHTML='<option value="">Pilih Kode FP dari data Excel...</option>';
+        excelMaster.forEach(item=>{
+          const option=document.createElement("option");
+          option.value=item.kode;
+          option.textContent=item.kode;
+          fpSelect.appendChild(option);
+        });
+        fpSelect.value=excelMaster.some(item=>item.kode===selectedCode)?selectedCode:"";
+        checklistState.barang=fpSelect.value;
+        const selectedItem=excelMaster.find(item=>item.kode===fpSelect.value);
+        select.value=selectedItem?selectedItem.nama:"";
+        $("checklist-no-po").value=selectedItem?selectedItem.noPO||"":"";
+        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"":"";
+        const picSelect=$("checklist-pic");
+        picSelect.value=checklistPicOptions.includes(checklistState.pic)?checklistState.pic:"";
+        checklistState.pic=picSelect.value;
+        updateChecklistStatus();
+      }
+      function createChecklistPrintCard(entry){
+        const item=excelMaster.find(row=>row.kode===entry.fp)||{kode:entry.fp,nama:"",noPO:"",noGR:""};
+        const card=document.createElement("article");
+        card.className="checklist-print-card";
+        const title=document.createElement("h3");
+        title.textContent="Purchasing Checklist";
+        const meta=document.createElement("div");
+        meta.className="checklist-print-meta";
+        const appendDetail=(label,value)=>{
+          const line=document.createElement("p");
+          const strong=document.createElement("strong");
+          strong.textContent=label+": ";
+          line.append(strong,document.createTextNode(value||"—"));
+          meta.appendChild(line);
+        };
+        appendDetail("Kode FP",entry.fp);
+        appendDetail("PIC Purchasing",entry.pic);
+        appendDetail("Barang yang dibeli",item.nama);
+        appendDetail("No PO",item.noPO);
+        appendDetail("No GR",item.noGR);
+        const signature=document.createElement("div");
+        signature.className="checklist-print-signature";
+        const signatureLabel=document.createElement("span");
+        signatureLabel.textContent="Paraf";
+        const signatureBox=document.createElement("div");
+        signatureBox.className="checklist-print-signature-box";
+        signature.append(signatureLabel,signatureBox);
+        meta.appendChild(signature);
+
+        const table=document.createElement("table");
+        const head=document.createElement("thead");
+        const headerRow=document.createElement("tr");
+        ["Items","Done"].forEach(label=>{
+          const cell=document.createElement("th");
+          cell.textContent=label;
+          headerRow.appendChild(cell);
+        });
+        head.appendChild(headerRow);
+        const body=document.createElement("tbody");
+        checklistDocuments.forEach((name,index)=>{
+          const row=document.createElement("tr");
+          const itemCell=document.createElement("td");
+          itemCell.textContent=name;
+          const doneCell=document.createElement("td");
+          const box=document.createElement("span");
+          box.className="checklist-print-checkbox";
+          box.textContent=checklistState.completed[entry.fp]?.[index]?"✓":"";
+          doneCell.appendChild(box);
+          row.append(itemCell,doneCell);
+          body.appendChild(row);
+        });
+        table.append(head,body);
+        card.append(title,meta,table);
+        return card;
+      }
+      function renderChecklistPrintContent(){
+        const container=$("checklist-print-content");
+        container.innerHTML="";
+        const activeCode=$("checklist-fp").value;
+        const entries=checklistPrintQueue.length?checklistPrintQueue:activeCode?[{fp:activeCode,pic:$("checklist-pic").value}]:[];
+        for(let index=0;index<entries.length;index+=4){
+          const page=document.createElement("div");
+          page.className="checklist-print-page";
+          entries.slice(index,index+4).forEach(entry=>page.appendChild(createChecklistPrintCard(entry)));
+          container.appendChild(page);
+        }
+      }
+      function renderChecklistQueue(message){
+        const list=$("checklist-queue-list");
+        list.innerHTML="";
+        $("checklist-queue-count").textContent=checklistPrintQueue.length;
+        if(!checklistPrintQueue.length){
+          const empty=document.createElement("li");
+          empty.className="text-light-on-surface-variant";
+          empty.textContent="Belum ada checklist tambahan.";
+          list.appendChild(empty);
+        }else{
+          checklistPrintQueue.forEach((entry,index)=>{
+            const line=document.createElement("li");
+            line.className="flex items-center justify-between gap-gutter-sm";
+            const label=document.createElement("span");
+            const item=excelMaster.find(row=>row.kode===entry.fp);
+            label.textContent=entry.fp+" — "+(item?item.nama:"Barang tidak ditemukan")+(entry.pic?" · PIC "+entry.pic:"");
+            const remove=document.createElement("button");
+            remove.type="button";
+            remove.className="shrink-0 rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[11px] hover:bg-light-surface-container-low";
+            remove.setAttribute("aria-label","Hapus checklist "+entry.fp+" dari daftar cetak");
+            remove.textContent="Hapus";
+            remove.addEventListener("click",()=>{
+              checklistPrintQueue.splice(index,1);
+              renderChecklistQueue();
+            });
+            line.append(label,remove);
+            list.appendChild(line);
+          });
+        }
+        $("checklist-queue-status").textContent=message||(
+          checklistPrintQueue.length
+            ?checklistPrintQueue.length+" dari "+checklistPrintQueueLimit+" checklist siap dicetak; maksimal 4 checklist per halaman A4."
+            :"Cetak akan menggunakan FP yang sedang dipilih."
+        );
+        renderChecklistPrintContent();
+        updateChecklistStatus();
+      }
+      function addChecklistToQueue(){
+        const fp=$("checklist-fp").value;
+        if(!fp){
+          $("checklist-queue-status").textContent="Pilih Kode FP sebelum menambahkan checklist.";
+          return;
+        }
+        if(checklistPrintQueue.some(entry=>entry.fp===fp)){
+          $("checklist-queue-status").textContent="Kode FP ini sudah ada di daftar cetak.";
+          return;
+        }
+        if(checklistPrintQueue.length>=checklistPrintQueueLimit){
+          $("checklist-queue-status").textContent="Maksimal "+checklistPrintQueueLimit+" checklist dalam satu daftar cetak.";
+          return;
+        }
+        checklistPrintQueue.push({fp,pic:$("checklist-pic").value});
+        renderChecklistQueue("Checklist "+fp+" ditambahkan ke daftar cetak.");
+      }
+      $("checklist-fp").addEventListener("change",()=>{
+        checklistState.barang=$("checklist-fp").value;
+        const selectedItem=excelMaster.find(item=>item.kode===checklistState.barang);
+        $("checklist-item").value=selectedItem?selectedItem.nama:"";
+        $("checklist-no-po").value=selectedItem?selectedItem.noPO||"":"";
+        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"":"";
+        saveChecklistState();
+        renderChecklistItems();
+        renderChecklistQueue();
+      });
+      $("checklist-pic").addEventListener("change",()=>{
+        checklistState.pic=$("checklist-pic").value;
+        saveChecklistState();
+        const queuedEntry=checklistPrintQueue.find(entry=>entry.fp===$("checklist-fp").value);
+        if(queuedEntry)queuedEntry.pic=checklistState.pic;
+        renderChecklistQueue();
+      });
+      $("btn-add-checklist").addEventListener("click",addChecklistToQueue);
+      $("btn-print-checklist").addEventListener("click",()=>{
+        renderChecklistPrintContent();
+        window.print();
+      });
+      const viewButtons=[...document.querySelectorAll("[data-view-target]")];
+      function showView(activeView){
+        ["document-receipt","goods-receipt","document-checklist"].forEach(view=>{
+          $("view-"+view).hidden=view!==activeView;
+        });
+        viewButtons.forEach(button=>{
+          const isActive=button.dataset.viewTarget===activeView;
+          if(isActive){
+            button.setAttribute("aria-current","page");
+            button.className="flex w-full items-center gap-gutter-sm rounded-md bg-light-secondary-container px-gutter-sm py-gutter-sm text-left text-[14px] font-semibold text-light-on-secondary-container";
+          }else{
+            button.removeAttribute("aria-current");
+            button.className="flex w-full items-center gap-gutter-sm rounded-md px-gutter-sm py-gutter-sm text-left text-[14px] font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low";
+          }
+        });
+      }
+      viewButtons.forEach(button=>button.addEventListener("click",()=>showView(button.dataset.viewTarget)));
         $("btn-print-selected").addEventListener("click",()=>{if(selectedHistoryItems.size)window.print();});
       async function historyRequest(method,path="/api/history",body){
         const response=await fetch(path,{method,headers:body===undefined?{}:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
@@ -592,7 +1068,7 @@
           if(!validRows.length)throw new Error("Tidak ada rincian barang/jasa dengan FP yang valid pada tiga sheet tersebut.");
           localStorage.setItem(masterStorageKey,JSON.stringify(validRows));
           excelMaster.splice(0,excelMaster.length,...validRows);
-          metrics();renderMaster();lookup($("input-kode").value);
+          metrics();renderMaster();lookup($("input-kode").value);renderChecklistOptions();renderChecklistItems();renderChecklistQueue();
           feedback.textContent=`Berhasil refresh dan autosave ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
           feedback.className="w-full text-[12px] text-light-primary";
         }catch(error){
@@ -603,6 +1079,7 @@
         }
       });
       if(Array.isArray(excelMaster)&&excelMaster.length&&localStorage.getItem(masterStorageKey))$("import-feedback").textContent="Data Excel tersimpan dan siap digunakan.";
+      renderChecklistOptions();renderChecklistItems();renderChecklistQueue();
       metrics();renderRiwayat();renderSlip();updateSelectionControls();initializeHistory();
     })();
   </script>
