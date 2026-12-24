@@ -284,9 +284,7 @@
         <div class="mb-gutter-md grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
           <label class="flex flex-col gap-gutter-xs">
             <span class="text-[14px] font-semibold">Kode FP:</span>
-            <select id="checklist-fp" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary">
-              <option value="">Pilih Kode FP...</option>
-            </select>
+            <input id="checklist-fp" type="text" autocomplete="off" placeholder="Ketik Kode FP" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[14px] font-mono uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </label>
           <label class="flex flex-col gap-gutter-xs">
             <span class="text-[14px] font-semibold">PIC Purchasing:</span>
@@ -310,11 +308,11 @@
           <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
             <label class="flex flex-col gap-gutter-xs">
               <span class="text-[14px] font-semibold">No PO:</span>
-              <input id="checklist-no-po" type="text" readonly placeholder="Diambil dari kolom 11 Excel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
+              <input id="checklist-no-po" type="text" readonly placeholder="Nomor PO" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="text-[14px] font-semibold">No GR:</span>
-              <input id="checklist-no-gr" type="text" readonly placeholder="Diambil dari kolom 12 Excel" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
+              <input id="checklist-no-gr" type="text" readonly placeholder="Nomor GR" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-[14px]">
             </label>
           </div>
         </div>
@@ -483,12 +481,18 @@
           $("checklist-status").className="mb-gutter-sm text-[12px] text-light-error";
         }
       }
+      function findChecklistExcelItem(code){
+        const normalized=String(code||"").trim().toUpperCase();
+        return excelMaster.find(item=>String(item.kode||"").trim().toUpperCase()===normalized);
+      }
       function updateChecklistStatus(){
         const status=$("checklist-status");
-        const code=$("checklist-fp").value;
+        const typedCode=$("checklist-fp").value.trim();
+        const selectedItem=findChecklistExcelItem(typedCode);
+        const code=selectedItem?selectedItem.kode:"";
         const done=code?checklistDocuments.filter((_,index)=>Boolean(checklistState.completed[code]?.[index])).length:0;
         status.className="mb-gutter-sm text-[12px] text-light-on-surface-variant";
-        status.textContent=code?done+" dari "+checklistDocuments.length+" dokumen selesai. Perubahan tersimpan otomatis.":excelMaster.length?"Pilih Kode FP dari data Excel yang tersimpan untuk memulai checklist.":"Belum ada data barang. Impor file Excel melalui menu Document Receipt.";
+        status.textContent=code?done+" dari "+checklistDocuments.length+" dokumen selesai. Perubahan tersimpan otomatis.":typedCode?"Kode FP tidak ditemukan di data Excel yang tersimpan.":excelMaster.length?"Ketik Kode FP untuk memulai checklist.":"Belum ada data barang. Impor file Excel melalui menu Document Receipt.";
         $("btn-add-checklist").disabled=!code||checklistPrintQueue.length>=checklistPrintQueueLimit||checklistPrintQueue.some(entry=>entry.fp===code);
         $("btn-print-checklist").disabled=!code&&!checklistPrintQueue.length;
         $("btn-print-checklist-label").textContent=checklistPrintQueue.length?"Cetak Daftar ("+checklistPrintQueue.length+")":"Cetak Checklist";
@@ -496,7 +500,8 @@
       function renderChecklistItems(){
         const tbody=$("checklist-items");
         tbody.innerHTML="";
-        const code=$("checklist-fp").value;
+        const selectedItem=findChecklistExcelItem(checklistState.barang);
+        const code=selectedItem?selectedItem.kode:"";
         checklistDocuments.forEach((name,index)=>{
           const row=document.createElement("tr");
           row.className="border-b border-light-outline-variant";
@@ -523,30 +528,20 @@
         });
         updateChecklistStatus();
       }
-      function renderChecklistOptions(){
-        const select=$("checklist-item");
-        const fpSelect=$("checklist-fp");
-        const selectedCode=checklistState.barang;
-        fpSelect.innerHTML='<option value="">Pilih Kode FP dari data Excel...</option>';
-        excelMaster.forEach(item=>{
-          const option=document.createElement("option");
-          option.value=item.kode;
-          option.textContent=item.kode;
-          fpSelect.appendChild(option);
-        });
-        fpSelect.value=excelMaster.some(item=>item.kode===selectedCode)?selectedCode:"";
-        checklistState.barang=fpSelect.value;
-        const selectedItem=excelMaster.find(item=>item.kode===fpSelect.value);
-        select.value=selectedItem?selectedItem.nama:"";
+      function renderChecklistSelection(){
+        const selectedItem=findChecklistExcelItem(checklistState.barang);
+        checklistState.barang=selectedItem?selectedItem.kode:"";
+        $("checklist-fp").value=checklistState.barang;
+        $("checklist-item").value=selectedItem?selectedItem.nama:"";
         $("checklist-no-po").value=selectedItem?selectedItem.noPO||"":"";
-        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"":"";
+        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"-":"-";
         const picSelect=$("checklist-pic");
         picSelect.value=checklistPicOptions.includes(checklistState.pic)?checklistState.pic:"";
         checklistState.pic=picSelect.value;
         updateChecklistStatus();
       }
       function createChecklistPrintCard(entry){
-        const item=excelMaster.find(row=>row.kode===entry.fp)||{kode:entry.fp,nama:"",noPO:"",noGR:""};
+        const item=findChecklistExcelItem(entry.fp)||{kode:entry.fp,nama:"",noPO:"",noGR:""};
         const card=document.createElement("article");
         card.className="checklist-print-card";
         const title=document.createElement("h3");
@@ -564,7 +559,7 @@
         appendDetail("PIC Purchasing",entry.pic);
         appendDetail("Barang yang dibeli",item.nama);
         appendDetail("No PO",item.noPO);
-        appendDetail("No GR",item.noGR);
+        appendDetail("No GR",item.noGR||"-");
         const signature=document.createElement("div");
         signature.className="checklist-print-signature";
         const signatureLabel=document.createElement("span");
@@ -603,7 +598,8 @@
       function renderChecklistPrintContent(){
         const container=$("checklist-print-content");
         container.innerHTML="";
-        const activeCode=$("checklist-fp").value;
+        const selectedItem=findChecklistExcelItem(checklistState.barang);
+        const activeCode=selectedItem?selectedItem.kode:"";
         const entries=checklistPrintQueue.length?checklistPrintQueue:activeCode?[{fp:activeCode,pic:$("checklist-pic").value}]:[];
         for(let index=0;index<entries.length;index+=4){
           const page=document.createElement("div");
@@ -626,7 +622,7 @@
             const line=document.createElement("li");
             line.className="flex items-center justify-between gap-gutter-sm";
             const label=document.createElement("span");
-            const item=excelMaster.find(row=>row.kode===entry.fp);
+            const item=findChecklistExcelItem(entry.fp);
             label.textContent=entry.fp+" — "+(item?item.nama:"Barang tidak ditemukan")+(entry.pic?" · PIC "+entry.pic:"");
             const remove=document.createElement("button");
             remove.type="button";
@@ -650,9 +646,10 @@
         updateChecklistStatus();
       }
       function addChecklistToQueue(){
-        const fp=$("checklist-fp").value;
+        const selectedItem=findChecklistExcelItem($("checklist-fp").value);
+        const fp=selectedItem?selectedItem.kode:"";
         if(!fp){
-          $("checklist-queue-status").textContent="Pilih Kode FP sebelum menambahkan checklist.";
+          $("checklist-queue-status").textContent="Masukkan Kode FP yang ada di data Excel sebelum menambahkan checklist.";
           return;
         }
         if(checklistPrintQueue.some(entry=>entry.fp===fp)){
@@ -666,12 +663,13 @@
         checklistPrintQueue.push({fp,pic:$("checklist-pic").value});
         renderChecklistQueue("Checklist "+fp+" ditambahkan ke daftar cetak.");
       }
-      $("checklist-fp").addEventListener("change",()=>{
-        checklistState.barang=$("checklist-fp").value;
-        const selectedItem=excelMaster.find(item=>item.kode===checklistState.barang);
+      $("checklist-fp").addEventListener("input",()=>{
+        const selectedItem=findChecklistExcelItem($("checklist-fp").value);
+        checklistState.barang=selectedItem?selectedItem.kode:"";
+        if(selectedItem)$("checklist-fp").value=selectedItem.kode;
         $("checklist-item").value=selectedItem?selectedItem.nama:"";
         $("checklist-no-po").value=selectedItem?selectedItem.noPO||"":"";
-        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"":"";
+        $("checklist-no-gr").value=selectedItem?selectedItem.noGR||"-":"-";
         saveChecklistState();
         renderChecklistItems();
         renderChecklistQueue();
@@ -1068,7 +1066,7 @@
           if(!validRows.length)throw new Error("Tidak ada rincian barang/jasa dengan FP yang valid pada tiga sheet tersebut.");
           localStorage.setItem(masterStorageKey,JSON.stringify(validRows));
           excelMaster.splice(0,excelMaster.length,...validRows);
-          metrics();renderMaster();lookup($("input-kode").value);renderChecklistOptions();renderChecklistItems();renderChecklistQueue();
+          metrics();renderMaster();lookup($("input-kode").value);renderChecklistSelection();renderChecklistItems();renderChecklistQueue();
           feedback.textContent=`Berhasil refresh dan autosave ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
           feedback.className="w-full text-[12px] text-light-primary";
         }catch(error){
@@ -1079,7 +1077,7 @@
         }
       });
       if(Array.isArray(excelMaster)&&excelMaster.length&&localStorage.getItem(masterStorageKey))$("import-feedback").textContent="Data Excel tersimpan dan siap digunakan.";
-      renderChecklistOptions();renderChecklistItems();renderChecklistQueue();
+      renderChecklistSelection();renderChecklistItems();renderChecklistQueue();
       metrics();renderRiwayat();renderSlip();updateSelectionControls();initializeHistory();
     })();
   </script>
