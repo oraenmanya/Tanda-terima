@@ -30,12 +30,35 @@
     .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1!important; box-sizing:content-box; overflow:hidden; white-space:nowrap; vertical-align:middle }
     [hidden] { display:none!important }
     html { scroll-behavior:smooth }
+    .goods-receipt-sheet { border:1px solid #111827; background:#fff; color:#111827 }
+    .goods-receipt-title { border-bottom:2px solid #111827; text-align:center; font-size:22px; font-weight:500; line-height:1.25; padding:5px 8px }
+    .goods-receipt-info { margin:16px 2%; border:1px solid #111827 }
+    .goods-receipt-info-row { display:grid; grid-template-columns:20% 1fr; min-height:27px }
+    .goods-receipt-info-row + .goods-receipt-info-row { border-top:1px solid #111827 }
+    .goods-receipt-info-label, .goods-receipt-info-value { padding:3px 5px }
+    .goods-receipt-info-value { display:flex; align-items:center }
+    .goods-receipt-info-value input { width:100%; border:0; background:transparent; padding:0; color:#111827; font:inherit; outline:none }
+    .goods-receipt-table-wrap { margin:0 2% }
+    .goods-receipt-table { width:100%; min-width:800px; border-collapse:collapse; table-layout:fixed }
+    .goods-receipt-table th, .goods-receipt-table td { border:1px solid #111827; padding:2px 3px; font-size:12px; font-weight:400 }
+    .goods-receipt-table th { text-align:center }
+    .goods-receipt-table td:first-child { text-align:center }
+    .goods-receipt-table input { width:100%; min-width:0; border:0; background:transparent; padding:2px 1px; color:#111827; font:inherit; outline:none }
+    .goods-receipt-signatures { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:18px 5% 16px; text-align:center; font-size:12px }
+    .goods-receipt-signature-space { height:54px }
+    .goods-receipt-signature-name { display:flex; align-items:center; justify-content:center; gap:2mm }
+    .goods-receipt-signature-name span:nth-child(2) { width:32mm; height:4mm }
+    .goods-receipt-signature-date { margin-top:4px }
+    .goods-receipt-notice { border-top:2px solid #111827; padding:10px 8px; text-align:center; font-size:12px }
+    .goods-receipt-date-print { display:none }
     @media print {
       @page { margin: 12mm }
       @page checklist { size: A4 portrait; margin: 12mm }
+      @page goodsreceipt { size: A4 landscape; margin: 8mm }
       body * { visibility: hidden !important }
-      #slip-table, #slip-table * { visibility: visible !important }
-      #slip-table {
+      #view-document-receipt:not([hidden]) #slip-table,
+      #view-document-receipt:not([hidden]) #slip-table * { visibility: visible !important }
+      #view-document-receipt:not([hidden]) #slip-table {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -64,6 +87,36 @@
         font-size: 8px;
         font-weight: 400;
       }
+      #view-goods-receipt:not([hidden]),
+      #view-goods-receipt:not([hidden]) * { visibility: visible !important }
+      #view-goods-receipt:not([hidden]) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        padding: 0;
+        page: goodsreceipt;
+      }
+      #goods-receipt-toolbar,
+      #goods-receipt-status { display:none !important }
+      #goods-receipt-sheet {
+        width:100%;
+        border:1px solid #111827;
+        overflow:visible;
+        font-family:Arial, sans-serif;
+      }
+      .goods-receipt-title { font-size:16pt; padding:1mm 2mm }
+      .goods-receipt-info { margin:3mm 2% 5mm }
+      .goods-receipt-info-row { min-height:7mm }
+      .goods-receipt-info-label, .goods-receipt-info-value { padding:1mm 1.5mm }
+      .goods-receipt-table-wrap { margin:0 2% }
+      .goods-receipt-table { min-width:0; width:100% }
+      .goods-receipt-table th, .goods-receipt-table td { border:0.3mm solid #111827; padding:0.7mm 1mm; font-size:9pt; line-height:1.15 }
+      .goods-receipt-table input { padding:0; color:#111827 !important; appearance:none; box-shadow:none !important }
+      .goods-receipt-date-input { display:none !important }
+      .goods-receipt-date-print { display:inline !important }
+      .goods-receipt-signatures { margin:5mm 5% 4mm; font-size:10pt }
+      .goods-receipt-signature-space { height:15mm }
+      .goods-receipt-notice { border-top:0.5mm solid #111827; padding:3mm 2mm; font-size:9pt }
       #view-document-checklist:not([hidden]),
       #view-document-checklist:not([hidden]) * { visibility: visible !important }
       #view-document-checklist:not([hidden]) {
@@ -152,7 +205,7 @@
       }
       #view-document-checklist .checklist-print-card th,
       #view-document-checklist .checklist-print-card td {
-        border: 1px solid #9ca3af;
+        border: 0.3mm solid #111827;
         padding: 0.6mm 1mm;
         vertical-align: middle;
         overflow-wrap: anywhere;
@@ -164,12 +217,15 @@
       }
       #view-document-checklist .checklist-print-checkbox {
         display: inline-flex;
-        width: 2.5mm;
-        height: 2.5mm;
+        width: 4mm;
+        height: 4mm;
         align-items: center;
         justify-content: center;
-        border: 0.3mm solid #111827;
-        font-size: 6pt;
+        border: 0.45mm solid #111827;
+        color: #000;
+        font-family: Arial, sans-serif;
+        font-size: 9pt;
+        font-weight: 900;
         line-height: 1;
       }
       #btn-print-checklist { display: none !important }
@@ -233,9 +289,28 @@
         <article class="bg-white border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
           <header class="flex items-start justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-sm"><div><h2 class="font-headline text-[16px] font-semibold">Input Kode Dokumen (Excel)</h2><p class="text-[12px] text-light-on-surface-variant">Ketik kode dari Excel, data dokumen akan muncul otomatis.</p></div><span class="material-symbols-outlined text-[20px] text-light-primary">qr_code_scanner</span></header>
           <form id="form-lookup" class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm">
+              <div><p class="text-[12px] font-semibold">Sumber Dokumen</p><p class="text-[11px] text-light-on-surface-variant">Gunakan data Excel atau input manual.</p></div>
+              <label class="inline-flex items-center gap-gutter-xs text-[12px] font-semibold cursor-pointer">
+                <input id="toggle-manual-receipt" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+                Input Manual
+              </label>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
               <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">FP</span><input id="input-kode" type="text" autocomplete="off" placeholder="Masukkan kode FP" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
               <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Tanggal Terima</span><input id="input-tanggal" type="date" value="2026-12-11" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+            </div>
+            <div id="manual-receipt-fields" hidden class="grid grid-cols-1 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Jenis Barang/Jasa / Nama Dokumen</span><input id="manual-nama" type="text" required placeholder="Masukkan nama barang atau dokumen" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Kode Dokumen (opsional)</span><input id="manual-kode" type="text" autocomplete="off" placeholder="Kosongkan jika tanpa FP" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+                <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Supplier / Penyedia</span><input id="manual-supplier" type="text" placeholder="Masukkan supplier" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant text-[14px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">No PO (opsional)</span><input id="manual-no-po" type="text" placeholder="Nomor PO" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+                <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">No GR (opsional)</span><input id="manual-no-gr" type="text" placeholder="Nomor GR" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+                <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Subtotal (Rp)</span><input id="manual-nominal" type="number" min="0" step="1" placeholder="0" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
               <label class="flex flex-col gap-gutter-xs"><span class="text-[12px] font-semibold">Nomor Invoice</span><input id="input-invoice" type="text" autocomplete="off" placeholder="Masukkan nomor invoice" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary"></label>
@@ -264,9 +339,65 @@
     </div>
     </div>
     <section id="view-goods-receipt" hidden class="min-w-0 flex-1 px-page-margin py-gutter-lg" aria-labelledby="goods-receipt-title">
-      <div class="rounded-md border border-light-outline-variant bg-white p-gutter-lg">
-        <h2 id="goods-receipt-title" class="font-headline text-[20px] font-semibold">Goods Receipt</h2>
-        <p class="mt-gutter-sm text-[14px] text-light-on-surface-variant">Tampilan Goods Receipt akan disiapkan di sini.</p>
+      <div class="mx-auto max-w-5xl">
+        <div id="goods-receipt-toolbar" class="mb-gutter-md flex items-center justify-between gap-gutter-sm">
+          <h2 id="goods-receipt-title" class="font-headline text-[20px] font-semibold">Goods Receipt</h2>
+          <button id="btn-print-goods-receipt" type="button" class="inline-flex items-center gap-gutter-xs rounded border border-light-outline-variant px-gutter-md py-gutter-sm text-[12px] font-semibold hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]">print</span>Cetak
+          </button>
+        </div>
+        <article id="goods-receipt-sheet" class="goods-receipt-sheet">
+          <h3 class="goods-receipt-title">TANDA TERIMA BARANG</h3>
+          <div class="goods-receipt-info">
+            <label class="goods-receipt-info-row">
+              <span class="goods-receipt-info-label">Tanggal</span>
+              <span class="goods-receipt-info-value">
+                <input id="goods-receipt-date" type="date" class="goods-receipt-date-input" aria-label="Tanggal tanda terima barang">
+                <span id="goods-receipt-date-print" class="goods-receipt-date-print"></span>
+              </span>
+            </label>
+            <label class="goods-receipt-info-row">
+              <span class="goods-receipt-info-label">Kode Pengajuan</span>
+              <span class="goods-receipt-info-value">
+                <input id="goods-receipt-code" type="text" autocomplete="off" placeholder="Masukkan kode pengajuan" aria-label="Kode pengajuan">
+              </span>
+            </label>
+            <label class="goods-receipt-info-row">
+              <span class="goods-receipt-info-label">Bagian / Divisi</span>
+              <span class="goods-receipt-info-value"><input id="goods-receipt-division" type="text" aria-label="Bagian atau divisi"></span>
+            </label>
+          </div>
+          <div class="goods-receipt-table-wrap">
+            <table class="goods-receipt-table">
+              <colgroup>
+                <col style="width:4%"><col style="width:9%"><col style="width:9%"><col style="width:31%">
+                <col style="width:6%"><col style="width:5%"><col style="width:28%"><col style="width:8%">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">NO</th><th scope="col">PENGAJUAN</th><th scope="col">Company</th><th scope="col">NAMA BARANG</th>
+                  <th scope="col">JUMLAH</th><th scope="col">SAT</th><th scope="col">KETERANGAN</th><th scope="col">PIC</th>
+                </tr>
+              </thead>
+              <tbody id="goods-receipt-rows"></tbody>
+            </table>
+          </div>
+          <div class="goods-receipt-signatures">
+            <div>
+              <div>Menyerahkan,</div>
+              <div class="goods-receipt-signature-space"></div>
+              <div class="goods-receipt-signature-name"><span>(</span><span></span><span>)</span></div>
+              <div id="goods-receipt-signature-date" class="goods-receipt-signature-date"></div>
+            </div>
+            <div>
+              <div>Menerima,</div>
+              <div class="goods-receipt-signature-space"></div>
+              <div class="goods-receipt-signature-name"><span>(</span><span></span><span>)</span></div>
+            </div>
+          </div>
+          <footer class="goods-receipt-notice">*BARANG SUDAH DISERAHKAN DENGAN LENGKAP DAN DITERIMA OLEH USER / BAGIAN YANG MENGAJUKAN</footer>
+        </article>
+        <p id="goods-receipt-status" class="mt-gutter-sm text-[12px] text-light-on-surface-variant" role="status"></p>
       </div>
     </section>
     <section id="view-document-checklist" hidden class="min-w-0 flex-1 px-page-margin py-gutter-lg" aria-labelledby="document-checklist-title">
@@ -284,7 +415,7 @@
         <div class="mb-gutter-md grid grid-cols-1 gap-gutter-md sm:grid-cols-3">
           <label class="flex flex-col gap-gutter-xs">
             <span class="text-[14px] font-semibold">Kode FP:</span>
-            <input id="checklist-fp" type="text" autocomplete="off" placeholder="Ketik Kode FP" class="w-full rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[14px] font-mono uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <input id="checklist-fp" type="text" autocomplete="off" placeholder="Masukkan kode FP" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant font-mono text-[13px] uppercase focus:border-light-primary focus:ring-1 focus:ring-light-primary">
           </label>
           <label class="flex flex-col gap-gutter-xs">
             <span class="text-[14px] font-semibold">PIC Purchasing:</span>
@@ -317,6 +448,15 @@
           </div>
         </div>
         <p id="checklist-status" class="mb-gutter-sm text-[12px] text-light-on-surface-variant" role="status"></p>
+        <section class="mb-gutter-md rounded border border-light-outline-variant p-gutter-sm" aria-labelledby="checklist-history-title">
+          <div class="mb-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <h3 id="checklist-history-title" class="text-[12px] font-semibold">Riwayat Checklist</h3>
+            <span id="checklist-history-count" class="text-[11px] text-light-on-surface-variant">0</span>
+          </div>
+          <ul id="checklist-history-list" class="flex max-h-48 flex-col gap-gutter-xs overflow-y-auto text-[12px]">
+            <li class="text-light-on-surface-variant">Belum ada checklist yang pernah diisi.</li>
+          </ul>
+        </section>
         <div class="mb-gutter-md rounded border border-light-outline-variant p-gutter-sm">
           <p class="mb-gutter-xs text-[12px] font-semibold">Daftar checklist cetak (<span id="checklist-queue-count">0</span>)</p>
           <ul id="checklist-queue-list" class="flex flex-col gap-gutter-xs text-[12px]">
@@ -438,37 +578,176 @@
       try{
         const savedMaster=JSON.parse(localStorage.getItem(masterStorageKey)||"null");
         if(Array.isArray(savedMaster)&&savedMaster.length){
-          const uniqueMaster=[],seenCodes=new Set();
+          const masterRows=[];
           savedMaster.forEach(item=>{
             const code=String(item.kode||"").trim().toUpperCase();
-            if(!code||seenCodes.has(code))return;
-            seenCodes.add(code);
+            if(!code)return;
             item.kode=code;
-            uniqueMaster.push(item);
+            masterRows.push(item);
           });
           const codesWithSubtotal=new Set(savedMaster.filter(item=>Number(item.nominal)>0).map(item=>String(item.kode||"").trim().toUpperCase()));
-          uniqueMaster.forEach(item=>{if(Number(item.nominal)===0&&codesWithSubtotal.has(item.kode))item.nominal=null;});
-          excelMaster.splice(0,excelMaster.length,...uniqueMaster);
-          if(uniqueMaster.length!==savedMaster.length)localStorage.setItem(masterStorageKey,JSON.stringify(uniqueMaster));
+          masterRows.forEach(item=>{if(Number(item.nominal)===0&&codesWithSubtotal.has(item.kode))item.nominal=null;});
+          excelMaster.splice(0,excelMaster.length,...masterRows);
         }
       }catch{}
       let riwayat=[];
       const historyStorageKey="arsip-hijau-riwayat-v1";
       let activeSlipItems=[], currentMatchedDocs=[], editingReceipt=null, pendingDeleteItem=null, selectedHistoryItems=new Set(), historyReady=false;
       const $ = id => document.getElementById(id);
+      const goodsReceiptStorageKey="arsip-hijau-goods-receipt-v1";
+      const goodsReceiptFields=[
+        {key:"pengajuan",label:"Pengajuan"},
+        {key:"company",label:"Company"},
+        {key:"nama",label:"Nama barang"},
+        {key:"jumlah",label:"Jumlah"},
+        {key:"satuan",label:"Satuan"},
+        {key:"keterangan",label:"Keterangan"},
+        {key:"pic",label:"PIC"}
+      ];
+      function todayISODate(){
+        const now=new Date();
+        return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+      }
+      function formatGoodsReceiptDate(value){
+        const parts=String(value||"").split("-").map(Number);
+        if(parts.length!==3||!parts[0]||!parts[1]||!parts[2])return"";
+        const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+        return parts[2]+" "+months[parts[1]-1]+" "+parts[0];
+      }
+      function emptyGoodsReceiptRow(){
+        return{pengajuan:"",company:"",nama:"",jumlah:"",satuan:"",keterangan:"",pic:""};
+      }
+      function loadGoodsReceiptState(){
+        const emptyRows=()=>Array.from({length:5},emptyGoodsReceiptRow);
+        try{
+          const saved=JSON.parse(localStorage.getItem(goodsReceiptStorageKey)||"null");
+          if(!saved||typeof saved!=="object"||Array.isArray(saved))return{tanggal:todayISODate(),code:"",division:"",rows:emptyRows()};
+          const rows=Array.isArray(saved.rows)?saved.rows.slice(0,5):[];
+          while(rows.length<5)rows.push(emptyGoodsReceiptRow());
+          return{
+            tanggal:typeof saved.tanggal==="string"?saved.tanggal:todayISODate(),
+            code:typeof saved.code==="string"?saved.code:"",
+            division:typeof saved.division==="string"?saved.division:"",
+            rows:rows.map(row=>Object.fromEntries(goodsReceiptFields.map(field=>[field.key,typeof row?.[field.key]==="string"?row[field.key]:""])))
+          };
+        }catch(error){
+          $("goods-receipt-status").textContent="Data Goods Receipt tidak dapat dibaca: "+error.message;
+          $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-error";
+          return{tanggal:todayISODate(),code:"",division:"",rows:emptyRows()};
+        }
+      }
+      const goodsReceiptState=loadGoodsReceiptState();
+      function saveGoodsReceiptState(){
+        try{
+          localStorage.setItem(goodsReceiptStorageKey,JSON.stringify(goodsReceiptState));
+          $("goods-receipt-status").textContent="Perubahan tersimpan otomatis.";
+          $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-on-surface-variant";
+        }catch(error){
+          $("goods-receipt-status").textContent="Goods Receipt tidak dapat disimpan: "+error.message;
+          $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-error";
+        }
+      }
+      function renderGoodsReceiptDate(){
+        const date=formatGoodsReceiptDate(goodsReceiptState.tanggal);
+        $("goods-receipt-date-print").textContent=date;
+        $("goods-receipt-signature-date").textContent=date;
+      }
+      function renderGoodsReceiptRows(){
+        const tbody=$("goods-receipt-rows");
+        tbody.innerHTML="";
+        goodsReceiptState.rows.forEach((values,index)=>{
+          const row=document.createElement("tr");
+          const numberCell=document.createElement("td");
+          numberCell.textContent=index+1;
+          row.appendChild(numberCell);
+          goodsReceiptFields.forEach(field=>{
+            const cell=document.createElement("td");
+            const input=document.createElement("input");
+            input.type="text";
+            input.value=values[field.key];
+            input.setAttribute("aria-label","Baris "+(index+1)+", "+field.label);
+            input.addEventListener("input",()=>{
+              goodsReceiptState.rows[index][field.key]=input.value;
+              saveGoodsReceiptState();
+            });
+            cell.appendChild(input);
+            row.appendChild(cell);
+          });
+          tbody.appendChild(row);
+        });
+      }
+      function lookupGoodsReceiptCode(raw){
+        const code=String(raw||"").trim().toUpperCase();
+        goodsReceiptState.code=code;
+        $("goods-receipt-code").value=code;
+        if(!code){
+          goodsReceiptState.rows=goodsReceiptState.rows.slice(0,5);
+          saveGoodsReceiptState();
+          $("goods-receipt-status").textContent="Masukkan kode pengajuan untuk mengisi barang otomatis.";
+          $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-on-surface-variant";
+          renderGoodsReceiptRows();
+          return;
+        }
+        const matches=excelMaster.filter(row=>String(row.kode||"").trim().toUpperCase()===code);
+        if(!matches.length){
+          goodsReceiptState.rows=goodsReceiptState.rows.slice(0,5);
+          saveGoodsReceiptState();
+          $("goods-receipt-status").textContent="Kode "+code+" tidak ditemukan di data Excel.";
+          $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-error";
+          renderGoodsReceiptRows();
+          return;
+        }
+        const rowCount=Math.max(5,matches.length);
+        goodsReceiptState.rows=Array.from({length:rowCount},(_,index)=>{
+          const match=matches[index];
+          if(!match)return emptyGoodsReceiptRow();
+          return{
+            pengajuan:code,
+            company:match.company||"",
+            nama:match.nama||"",
+            jumlah:"",
+            satuan:"",
+            keterangan:match.keterangan||"",
+            pic:""
+          };
+        });
+        saveGoodsReceiptState();
+        $("goods-receipt-status").textContent=matches.length+" jenis barang ditemukan untuk kode "+code+".";
+        $("goods-receipt-status").className="mt-gutter-sm text-[12px] text-light-primary";
+        renderGoodsReceiptRows();
+      }
+      $("goods-receipt-date").value=goodsReceiptState.tanggal;
+      $("goods-receipt-date").addEventListener("input",()=>{
+        goodsReceiptState.tanggal=$("goods-receipt-date").value||todayISODate();
+        renderGoodsReceiptDate();
+        saveGoodsReceiptState();
+      });
+      $("goods-receipt-division").value=goodsReceiptState.division;
+      $("goods-receipt-division").addEventListener("input",()=>{
+        goodsReceiptState.division=$("goods-receipt-division").value;
+        saveGoodsReceiptState();
+      });
+      $("goods-receipt-code").value=goodsReceiptState.code||"";
+      $("goods-receipt-code").addEventListener("input",()=>lookupGoodsReceiptCode($("goods-receipt-code").value));
+      $("btn-print-goods-receipt").addEventListener("click",()=>window.print());
       function loadChecklistState(){
         try{
           const saved=JSON.parse(localStorage.getItem(checklistStorageKey)||"null");
-          if(!saved||typeof saved!=="object"||Array.isArray(saved))return{barang:"",pic:"",completed:{}};
+          if(!saved||typeof saved!=="object"||Array.isArray(saved))return{barang:"",pic:"",completed:{},history:[]};
+          const completed=saved.completed&&typeof saved.completed==="object"&&!Array.isArray(saved.completed)?saved.completed:{};
+          const history=Array.isArray(saved.history)
+            ?saved.history.filter(entry=>entry&&typeof entry.fp==="string").map(entry=>({fp:entry.fp.trim().toUpperCase(),pic:typeof entry.pic==="string"?entry.pic:"",updatedAt:typeof entry.updatedAt==="string"?entry.updatedAt:""})).filter(entry=>entry.fp)
+            :Object.keys(completed).map(fp=>({fp:fp.trim().toUpperCase(),pic:"",updatedAt:""}));
           return{
             barang:typeof saved.barang==="string"?saved.barang:"",
             pic:typeof saved.pic==="string"?saved.pic:"",
-            completed:saved.completed&&typeof saved.completed==="object"&&!Array.isArray(saved.completed)?saved.completed:{}
+            completed,
+            history
           };
         }catch(error){
           $("checklist-status").textContent="Data checklist tidak dapat dibaca: "+error.message;
           $("checklist-status").className="mb-gutter-sm text-[12px] text-light-error";
-          return{barang:"",pic:"",completed:{}};
+          return{barang:"",pic:"",completed:{},history:[]};
         }
       }
       const checklistState=loadChecklistState();
@@ -484,6 +763,56 @@
       function findChecklistExcelItem(code){
         const normalized=String(code||"").trim().toUpperCase();
         return excelMaster.find(item=>String(item.kode||"").trim().toUpperCase()===normalized);
+      }
+      function findChecklistHistoryEntry(code){
+        const normalized=String(code||"").trim().toUpperCase();
+        return checklistState.history.find(entry=>entry.fp===normalized);
+      }
+      function touchChecklistHistory(code){
+        const normalized=String(code||"").trim().toUpperCase();
+        if(!normalized)return;
+        const existingIndex=checklistState.history.findIndex(entry=>entry.fp===normalized);
+        const entry=existingIndex>=0?checklistState.history.splice(existingIndex,1)[0]:{fp:normalized,pic:"",updatedAt:""};
+        entry.pic=$("checklist-pic").value;
+        entry.updatedAt=new Date().toISOString();
+        checklistState.history.unshift(entry);
+      }
+      function renderChecklistHistory(){
+        const list=$("checklist-history-list");
+        list.innerHTML="";
+        $("checklist-history-count").textContent=checklistState.history.length+" FP";
+        if(!checklistState.history.length){
+          const empty=document.createElement("li");
+          empty.className="text-light-on-surface-variant";
+          empty.textContent="Belum ada checklist yang pernah diisi.";
+          list.appendChild(empty);
+          return;
+        }
+        checklistState.history.forEach(entry=>{
+          const item=findChecklistExcelItem(entry.fp);
+          const done=checklistDocuments.filter((_,index)=>Boolean(checklistState.completed[entry.fp]?.[index])).length;
+          const line=document.createElement("li");
+          line.className="flex items-center justify-between gap-gutter-sm rounded border border-light-outline-variant px-gutter-sm py-gutter-xs";
+          const details=document.createElement("span");
+          details.className="min-w-0 flex-1 break-words";
+          const updated=entry.updatedAt?new Date(entry.updatedAt).toLocaleString("id-ID"):"Riwayat lama";
+          details.textContent=entry.fp+" — "+(item?item.nama:"Barang tidak ditemukan")+" · "+done+"/"+checklistDocuments.length+" · "+updated;
+          const open=document.createElement("button");
+          open.type="button";
+          open.className="shrink-0 rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-[11px] font-semibold hover:bg-light-surface-container-low";
+          open.textContent="Buka";
+          open.setAttribute("aria-label","Buka riwayat checklist "+entry.fp);
+          open.addEventListener("click",()=>{
+            checklistState.barang=entry.fp;
+            checklistState.pic=entry.pic;
+            renderChecklistSelection();
+            renderChecklistItems();
+            saveChecklistState();
+            renderChecklistQueue();
+          });
+          line.append(details,open);
+          list.appendChild(line);
+        });
       }
       function updateChecklistStatus(){
         const status=$("checklist-status");
@@ -519,7 +848,9 @@
           checkbox.addEventListener("change",()=>{
             if(!checklistState.completed[code])checklistState.completed[code]={};
             checklistState.completed[code][index]=checkbox.checked;
+            touchChecklistHistory(code);
             saveChecklistState();
+            renderChecklistHistory();
             renderChecklistPrintContent();
           });
           doneCell.appendChild(checkbox);
@@ -586,7 +917,7 @@
           const doneCell=document.createElement("td");
           const box=document.createElement("span");
           box.className="checklist-print-checkbox";
-          box.textContent=checklistState.completed[entry.fp]?.[index]?"✓":"";
+          box.textContent=checklistState.completed[entry.fp]?.[index]?"✔":"";
           doneCell.appendChild(box);
           row.append(itemCell,doneCell);
           body.appendChild(row);
@@ -676,7 +1007,9 @@
       });
       $("checklist-pic").addEventListener("change",()=>{
         checklistState.pic=$("checklist-pic").value;
+        if(findChecklistHistoryEntry($("checklist-fp").value))touchChecklistHistory($("checklist-fp").value);
         saveChecklistState();
+        renderChecklistHistory();
         const queuedEntry=checklistPrintQueue.find(entry=>entry.fp===$("checklist-fp").value);
         if(queuedEntry)queuedEntry.pic=checklistState.pic;
         renderChecklistQueue();
@@ -738,7 +1071,11 @@
       const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
       const tanggal = iso => { if(!iso)return"11 Des 2026"; const m=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],p=iso.split("-"); return p[2]+" "+m[+p[1]-1]+" "+p[0]; };
       function badge(k){ return k==="Faktur Pajak"?"bg-light-tertiary-container text-light-on-tertiary-container":k==="Invoice"?"bg-light-secondary-container text-light-on-secondary-container":"bg-light-surface-container-high text-light-on-surface"; }
-      function metrics(){ $("metric-count").textContent=riwayat.length+" Dokumen"; $("metric-master").textContent=excelMaster.length+" FP Unik"; }
+      function metrics(){
+        $("metric-count").textContent=riwayat.length+" Dokumen";
+        const uniqueCodes=new Set(excelMaster.map(row=>String(row.kode||"").trim().toUpperCase()).filter(Boolean));
+        $("metric-master").textContent=uniqueCodes.size+" FP Unik";
+      }
       function updateSelectionControls(){
         const count=selectedHistoryItems.size;
         $("selected-count").textContent=count+" dipilih";
@@ -944,7 +1281,14 @@
           tb.appendChild(tr);
         });
       }
-      function updateAdd(){ $("btn-add-receipt").disabled=currentMatchedDocs.length===0; }
+      let manualReceiptMode=false;
+      function updateAdd(){
+        if(manualReceiptMode){
+          $("btn-add-receipt").disabled=$("manual-nama").value.trim().length===0;
+        }else{
+          $("btn-add-receipt").disabled=currentMatchedDocs.length===0;
+        }
+      }
       function lookup(raw){
         const code=(raw||"").trim().toUpperCase(),status=$("lookup-status"),tbody=$("lookup-results");
         currentMatchedDocs=code?excelMaster.filter(doc=>doc.kode.toUpperCase()===code):[];
@@ -962,7 +1306,27 @@
         }
         updateAdd();
       }
-      $("input-kode").addEventListener("input",e=>lookup(e.target.value));
+      $("input-kode").addEventListener("input",e=>{
+        if(!manualReceiptMode)lookup(e.target.value);
+      });
+      $("toggle-manual-receipt").addEventListener("change",()=>{
+        manualReceiptMode=$("toggle-manual-receipt").checked;
+        $("manual-receipt-fields").hidden=!manualReceiptMode;
+        $("input-kode").disabled=manualReceiptMode;
+        $("lookup-status").textContent=manualReceiptMode?"Input manual aktif":"Menunggu FP...";
+        const lookupPanel=$("lookup-status").closest(".bg-light-surface-container-low");
+        lookupPanel.hidden=manualReceiptMode;
+        if(manualReceiptMode){
+          currentMatchedDocs=[];
+          $("manual-nama").focus();
+        }else{
+          lookup($("input-kode").value);
+        }
+        updateAdd();
+      });
+      ["manual-nama","manual-kode","manual-supplier","manual-no-po","manual-no-gr","manual-nominal"].forEach(id=>{
+        $(id).addEventListener("input",updateAdd);
+      });
       $("form-lookup").addEventListener("keydown",event=>{
         if(event.key==="Enter")event.preventDefault();
       });
@@ -972,13 +1336,33 @@
           $("form-feedback").textContent="Database SQLite belum siap. Periksa koneksi server.";
           return;
         }
-        if(!currentMatchedDocs.length)return;
         const tgl=$("input-tanggal").value||"2026-12-11";
         const receiptId="TTD-"+tgl.slice(0,4)+"-"+Date.now();
         const note=$("input-keterangan").value.trim();
         const company=$("input-company").value.trim();
         const invoice=$("input-invoice").value.trim(),taxNumber=$("input-faktur").value.trim();
-        const newItems=currentMatchedDocs.map(doc=>({...doc,id:receiptId,tanggal:tgl,company,keterangan:note,noInvoice:invoice,noFaktur:taxNumber}));
+        let newItems;
+        if(manualReceiptMode){
+          const manualName=$("manual-nama").value.trim();
+          if(!manualName)return;
+          newItems=[{
+            id:receiptId,
+            tanggal:tgl,
+            kode:$("manual-kode").value.trim().toUpperCase(),
+            nama:manualName,
+            company,
+            supplier:$("manual-supplier").value.trim(),
+            noPO:$("manual-no-po").value.trim(),
+            noGR:$("manual-no-gr").value.trim(),
+            nominal:Number($("manual-nominal").value)||0,
+            keterangan:note,
+            noInvoice:invoice,
+            noFaktur:taxNumber
+          }];
+        }else{
+          if(!currentMatchedDocs.length)return;
+          newItems=currentMatchedDocs.map(doc=>({...doc,id:receiptId,tanggal:tgl,company,keterangan:note,noInvoice:invoice,noFaktur:taxNumber}));
+        }
         let savedItems;
         try{
           savedItems=await historyRequest("POST","/api/history",newItems);
@@ -992,7 +1376,11 @@
         setDatabaseStatus("Riwayat tersimpan di SQLite.");
         $("slip-number").textContent=receiptId;$("slip-date").textContent=tanggal(tgl);
         $("form-feedback").textContent=newItems.length+" rincian tersimpan ke SQLite.";
-        $("input-kode").value="";$("input-company").value="";$("input-invoice").value="";$("input-faktur").value="";$("input-keterangan").value="";lookup("");
+        $("input-kode").value="";$("input-company").value="";$("input-invoice").value="";$("input-faktur").value="";$("input-keterangan").value="";
+        if(manualReceiptMode){
+          ["manual-nama","manual-kode","manual-supplier","manual-no-po","manual-no-gr","manual-nominal"].forEach(id=>{$(id).value="";});
+        }
+        lookup("");
         metrics();renderRiwayat();renderSlip();
       });
       $("search-riwayat").addEventListener("input",renderRiwayat);
@@ -1055,19 +1443,15 @@
               parsed.push({kode:code.toUpperCase(),nama:item,company,supplier,noPO:noPOValue||previousPO,noGR:noGRValue||previousGR,noInvoice:"",noFaktur:"",keterangan:"",nominal:subtotal===""?null:typeof rawSubtotal==="number"?rawSubtotal:parseInt(subtotal.replace(/[^0-9]/g,""),10)||0});
             });
           }
-          const masterByCode=new Map();
-          parsed.forEach(row=>{
-            if(!row.nama)return;
-            const existing=masterByCode.get(row.kode);
-            if(!existing)masterByCode.set(row.kode,row);
-            else if(!existing.company&&row.company)existing.company=row.company;
+          const validRows=parsed.filter(row=>row.nama).filter((row,index,rows)=>{
+            const duplicateIndex=rows.findIndex(candidate=>candidate.kode===row.kode&&candidate.nama===row.nama&&candidate.company===row.company);
+            return duplicateIndex===index;
           });
-          const validRows=[...masterByCode.values()];
           if(!validRows.length)throw new Error("Tidak ada rincian barang/jasa dengan FP yang valid pada tiga sheet tersebut.");
           localStorage.setItem(masterStorageKey,JSON.stringify(validRows));
           excelMaster.splice(0,excelMaster.length,...validRows);
-          metrics();renderMaster();lookup($("input-kode").value);renderChecklistSelection();renderChecklistItems();renderChecklistQueue();
-          feedback.textContent=`Berhasil refresh dan autosave ${validRows.length} FP unik dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
+          metrics();renderMaster();lookup($("input-kode").value);lookupGoodsReceiptCode(goodsReceiptState.code);renderChecklistSelection();renderChecklistItems();renderChecklistQueue();
+          feedback.textContent=`Berhasil refresh dan autosave ${validRows.length} rincian dari ${targetSheets.length} sheet pilihan di ${file.name}.`;
           feedback.className="w-full text-[12px] text-light-primary";
         }catch(error){
           feedback.textContent=error.message||"File gagal dibaca. Coba format Excel atau CSV yang valid.";
@@ -1077,7 +1461,9 @@
         }
       });
       if(Array.isArray(excelMaster)&&excelMaster.length&&localStorage.getItem(masterStorageKey))$("import-feedback").textContent="Data Excel tersimpan dan siap digunakan.";
-      renderChecklistSelection();renderChecklistItems();renderChecklistQueue();
+      renderGoodsReceiptDate();renderGoodsReceiptRows();
+      if(goodsReceiptState.code)lookupGoodsReceiptCode(goodsReceiptState.code);
+      renderChecklistSelection();renderChecklistItems();renderChecklistHistory();renderChecklistQueue();
       metrics();renderRiwayat();renderSlip();updateSelectionControls();initializeHistory();
     })();
   </script>
