@@ -67,24 +67,23 @@
       }
       #slip-preview-table { display: none !important }
       #slip-print-content { display: block !important }
-      #slip-print-content { font-size: 8px; line-height: 1.15 }
-      #slip-print-content table { width: 100%; border-collapse: collapse; margin-bottom: 5px; table-layout: fixed }
-      #slip-print-content th, #slip-print-content td { border: 1px solid #9ca3af; padding: 2px 3px; color: #111827; font-size: 8px !important; line-height: 1.15; overflow-wrap: anywhere }
-      #slip-print-content section + section { break-before: page; page-break-before: always }
-      #slip-print-content section h4 { margin: 4px 0 2px; font-size: 8px }
+      #slip-print-content { font-size: 20px; line-height: 1.2 }
+      #slip-print-content table { width: 100%; border-collapse: collapse; margin-bottom: 8px }
+      #slip-print-content th, #slip-print-content td { border: 1px solid #9ca3af; padding: 4px 5px; color: #111827 }
+      #slip-print-content section h4 { margin: 6px 0 3px; font-size: 10px }
       #slip-print-content > header {
         position: relative;
-        padding: 6px 0;
+        padding: 10px 0;
         text-align: center;
         color: #4b5563;
       }
-      #slip-print-content > header h3 { margin: 0; font-size: 10px; font-weight: 700 }
-      #slip-print-content > header p { margin: 2px 0 0; font-size: 8px }
+      #slip-print-content > header h3 { margin: 0; font-size: 12px; font-weight: 700 }
+      #slip-print-content > header p { margin: 3px 0 0; font-size: 9px }
       #slip-print-date {
         position: absolute;
         top: 0;
         right: 0;
-        font-size: 7px;
+        font-size: 8px;
         font-weight: 400;
       }
       #view-goods-receipt:not([hidden]),
@@ -104,19 +103,19 @@
         overflow:visible;
         font-family:Arial, sans-serif;
       }
-      .goods-receipt-title { font-size:13pt; padding:0.8mm 1.5mm }
-      .goods-receipt-info { margin:2mm 2% 3mm }
-      .goods-receipt-info-row { min-height:5.5mm }
-      .goods-receipt-info-label, .goods-receipt-info-value { padding:0.6mm 1mm; font-size:8pt }
+      .goods-receipt-title { font-size:16pt; padding:1mm 2mm }
+      .goods-receipt-info { margin:3mm 2% 5mm }
+      .goods-receipt-info-row { min-height:7mm }
+      .goods-receipt-info-label, .goods-receipt-info-value { padding:1mm 1.5mm }
       .goods-receipt-table-wrap { margin:0 2% }
       .goods-receipt-table { min-width:0; width:100% }
-      .goods-receipt-table th, .goods-receipt-table td { border:0.3mm solid #111827; padding:0.4mm 0.7mm; font-size:8pt; line-height:1.1 }
+      .goods-receipt-table th, .goods-receipt-table td { border:0.3mm solid #111827; padding:0.7mm 1mm; font-size:9pt; line-height:1.15 }
       .goods-receipt-table input { padding:0; color:#111827 !important; appearance:none; box-shadow:none !important }
       .goods-receipt-date-input { display:none !important }
       .goods-receipt-date-print { display:inline !important }
-      .goods-receipt-signatures { margin:3mm 5% 2.5mm; font-size:8pt }
-      .goods-receipt-signature-space { height:12mm }
-      .goods-receipt-notice { border-top:0.5mm solid #111827; padding:2mm 1.5mm; font-size:8pt }
+      .goods-receipt-signatures { margin:5mm 5% 4mm; font-size:10pt }
+      .goods-receipt-signature-space { height:15mm }
+      .goods-receipt-notice { border-top:0.5mm solid #111827; padding:3mm 2mm; font-size:9pt }
       #view-document-checklist:not([hidden]),
       #view-document-checklist:not([hidden]) * { visibility: visible !important }
       #view-document-checklist:not([hidden]) {
@@ -134,10 +133,8 @@
       #view-document-checklist table { width: 100%; border-collapse: collapse }
       #view-document-checklist th, #view-document-checklist td {
         border: 1px solid #9ca3af;
-        padding: 2px 3px;
+        padding: 4px 6px;
         color: #111827;
-        font-size: 6.5pt;
-        line-height: 1.05;
       }
       #view-document-checklist select,
       #view-document-checklist input:not([type="checkbox"]) {
@@ -171,13 +168,13 @@
         border: 1px solid #9ca3af;
         padding: 2mm;
         color: #111827;
-        font-size: 6.5pt;
-        line-height: 1.05;
+        font-size: 7pt;
+        line-height: 1.1;
       }
       .checklist-print-card h3 {
-        margin: 0 0 1mm;
+        margin: 0 0 1.5mm;
         text-align: center;
-        font-size: 7pt;
+        font-size: 8pt;
         font-weight: 700;
       }
       #view-document-checklist .checklist-print-meta {
@@ -185,7 +182,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) 18mm;
         gap: 1mm;
-        margin-bottom: 1mm;
+        margin-bottom: 1.5mm;
       }
       #view-document-checklist .checklist-print-meta p { margin: 0; overflow-wrap: anywhere }
       #view-document-checklist .checklist-print-signature {
@@ -208,7 +205,7 @@
       #view-document-checklist .checklist-print-card th,
       #view-document-checklist .checklist-print-card td {
         border: 0.3mm solid #111827;
-        padding: 0.4mm 0.7mm;
+        padding: 0.6mm 1mm;
         vertical-align: middle;
         overflow-wrap: anywhere;
       }
